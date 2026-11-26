@@ -1,0 +1,540 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ProofLock | Digital Evidence Integrity</title>
+
+    <meta
+        name="description"
+        content="Secure digital evidence with SHA-256 fingerprinting and blockchain verification using ProofLock."
+    >
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Ethers.js for blockchain interaction -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+
+    <!-- jsPDF for certificate generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- QRCode for certificate verification -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- Main application JavaScript -->
+    <script src="app.js" defer></script>
+
+</head>
+
+
+<body>
+
+    <!-- Background decoration -->
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+
+
+    <!-- =========================================
+         NAVIGATION
+    ========================================== -->
+
+    <header class="topbar">
+
+        
+<a href="index.html" class="brand">
+    <span class="brand-icon">
+        <svg
+            viewBox="0 0 48 48"
+            class="shield-logo"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+        >
+            <!-- Shield outline -->
+            <path
+                d="M24 4 L40 10 V22
+                   C40 32 33 40 24 44
+                   C15 40 8 32 8 22 V10 Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linejoin="round"
+            />
+
+            <!-- Fingerprint pattern -->
+            <path
+                d="M17 19 C17 14 20 12 24 12
+                   C28 12 31 15 31 19"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+            />
+
+            <path
+                d="M14 22 C14 15 18 9 24 9
+                   C30 9 34 15 34 22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+            />
+
+            <path
+                d="M19 21 C19 18 21 16 24 16
+                   C27 16 29 18 29 22
+                   C29 27 27 30 24 33"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+            />
+
+            <path
+                d="M24 21 V28
+                   M15 25 C15 31 18 35 21 37
+                   M33 25 C33 30 31 34 28 36"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+            />
+        </svg>
+    </span>
+
+    PROOF<span>LOCK</span>
+</a>
+
+
+        <nav>
+
+            <a href="index.html" class="active">
+                Seal evidence
+            </a>
+
+            <a href="verify.html">
+                Verify
+            </a>
+
+        </nav>
+
+
+        <div class="network">
+
+            <span class="network-dot"></span>
+
+            Sepolia network
+
+        </div>
+
+    </header>
+
+
+
+    <!-- =========================================
+         MAIN CONTENT
+    ========================================== -->
+
+    <main class="shell">
+
+
+        <!-- HERO SECTION -->
+
+        <section class="hero">
+
+            <div class="eyebrow">
+
+                <span class="eyebrow-dot"></span>
+
+                DIGITAL EVIDENCE INTEGRITY
+
+            </div>
+
+
+            <h1>
+                Secure your evidence.
+                <span>Prove its integrity.</span>
+            </h1>
+
+
+            <p>
+                Generate a unique SHA-256 fingerprint for your digital
+                evidence and record it on the blockchain.
+                Verify its integrity whenever you need.
+            </p>
+
+
+            <div class="proof-points">
+
+                <span>
+                    <span class="proof-check">✓</span>
+                    SHA-256 fingerprinting
+                </span>
+
+                <span>
+                    <span class="proof-check">✓</span>
+                    Blockchain timestamp
+                </span>
+
+                <span>
+                    <span class="proof-check">✓</span>
+                    QR verification
+                </span>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =========================================
+             EVIDENCE SEALING PANEL
+        ========================================== -->
+
+        <section class="panel">
+
+
+            <!-- PANEL HEADER -->
+
+            <div class="panel-head">
+
+                <div>
+
+                    <div class="step">
+                        STEP 01
+                    </div>
+
+                    <h2>
+                        Upload your evidence
+                    </h2>
+
+                    <p>
+                        Select the file you want to fingerprint and
+                        securely record on the blockchain.
+                    </p>
+
+                </div>
+
+                <span class="panel-number">
+                    01
+                </span>
+
+            </div>
+
+
+
+            <!-- =====================================
+                 FILE UPLOAD AREA
+            ====================================== -->
+
+            <input
+                type="file"
+                id="file"
+                hidden
+            >
+
+
+            <label
+                for="file"
+                class="dropzone"
+                id="uploadZone"
+            >
+
+                <span class="upload-symbol">
+                    ↑
+                </span>
+
+
+                <h3>
+                    Drop your evidence file here
+                </h3>
+
+
+                <p>
+                    or
+                    <span class="upload-link">browse files</span>
+                    from your device
+                </p>
+
+
+                <p class="upload-note">
+                    The original file is not uploaded or stored by ProofLock.
+                </p>
+
+
+                <span
+                    id="selectedFile"
+                    class="selected-file"
+                >
+                    No file selected
+                </span>
+
+            </label>
+
+
+
+            <!-- =====================================
+                 HASHING AND SEALING BUTTONS
+            ====================================== -->
+
+            <div class="actions">
+
+                <button
+                    type="button"
+                    id="hashButton"
+                    class="btn secondary"
+                >
+                    Generate fingerprint
+                </button>
+
+
+                <button
+                    type="button"
+                    id="sealButton"
+                    class="btn primary"
+                    disabled
+                >
+                    ◇ Seal on blockchain
+                </button>
+
+            </div>
+
+
+
+            <!-- =====================================
+                 GENERATED FINGERPRINT
+            ====================================== -->
+
+            <div class="hash-panel">
+
+
+                <div class="hash-head">
+
+                    <div>
+
+                        <div class="step">
+                            STEP 02
+                        </div>
+
+                        <h3>
+                            SHA-256 fingerprint
+                        </h3>
+
+                    </div>
+
+
+                    <button
+                        type="button"
+                        id="copyHashButton"
+                        class="copy"
+                    >
+                        Copy
+                    </button>
+
+                </div>
+
+
+
+                <div
+                    id="hash"
+                    class="hash-value empty-hash"
+                >
+                    Your SHA-256 fingerprint will appear here.
+                </div>
+
+
+            </div>
+
+
+
+            <!-- =====================================
+                 BLOCKCHAIN STATUS
+            ====================================== -->
+
+            <div
+                id="sealStatus"
+                class="status status-placeholder"
+                role="status"
+                aria-live="polite"
+            >
+
+                <span>i</span>
+
+                <p>
+                    Choose a file and generate its fingerprint to begin.
+                </p>
+
+            </div>
+
+
+
+            <!-- =====================================
+                 CERTIFICATE SECTION
+            ====================================== -->
+
+            <section
+                id="certificateSection"
+                class="certificate"
+                hidden
+            >
+
+                <div class="cert-icon">
+                    ✓
+                </div>
+
+
+                <div class="cert-copy">
+
+                    <div class="step">
+                        STEP 03
+                    </div>
+
+                    <h3>
+                        Evidence successfully sealed
+                    </h3>
+
+                    <p>
+                        Your evidence fingerprint has been recorded
+                        on the Sepolia blockchain.
+                        Your certificate is ready.
+                    </p>
+
+
+                    <button
+                        type="button"
+                        id="certificateButton"
+                        class="btn primary"
+                    >
+                        Download PDF certificate
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- QR code is generated here by app.js -->
+            <div
+                id="qrCode"
+                class="qr-generator"
+                aria-hidden="true"
+            ></div>
+
+
+        </section>
+
+
+
+        <!-- =========================================
+             HOW IT WORKS
+        ========================================== -->
+
+        <section class="steps">
+
+            <div class="step-item">
+
+                <span class="step-number">
+                    01
+                </span>
+
+                <h3>
+                    Fingerprint
+                </h3>
+
+                <p>
+                    Generate a unique SHA-256 fingerprint
+                    from your selected file.
+                </p>
+
+            </div>
+
+
+            <div class="step-item">
+
+                <span class="step-number">
+                    02
+                </span>
+
+                <h3>
+                    Seal
+                </h3>
+
+                <p>
+                    Record the fingerprint on the
+                    Sepolia blockchain.
+                </p>
+
+            </div>
+
+
+            <div class="step-item">
+
+                <span class="step-number">
+                    03
+                </span>
+
+                <h3>
+                    Verify
+                </h3>
+
+                <p>
+                    Use your certificate or upload the
+                    file to check its integrity.
+                </p>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =========================================
+             PRIVACY NOTICE
+        ========================================== -->
+
+        <section class="notice">
+
+            <span class="notice-icon">
+                i
+            </span>
+
+            <p>
+
+                <strong>Your files stay private.</strong>
+
+                ProofLock generates the fingerprint directly in
+                your browser. The original evidence file is not
+                uploaded to the blockchain or stored by ProofLock.
+                Only its fingerprint is recorded.
+
+            </p>
+
+        </section>
+
+
+    </main>
+
+
+
+    <!-- =========================================
+         FOOTER
+    ========================================== -->
+
+    <footer>
+
+        <p>
+            PROOFLOCK · DIGITAL EVIDENCE INTEGRITY
+        </p>
+
+        <p>
+            Powered by SHA-256 and the Sepolia blockchain
+        </p>
+
+    </footer>
+
+
+</body>
+
+</html>

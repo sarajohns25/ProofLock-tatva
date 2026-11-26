@@ -1,0 +1,411 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Verify Evidence | ProofLock</title>
+
+    <meta
+        name="description"
+        content="Verify digital evidence integrity using SHA-256 and the ProofLock blockchain."
+    >
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Ethers.js for blockchain verification -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+
+    <!-- Main application JavaScript -->
+    <script src="app.js" defer></script>
+
+</head>
+
+
+<body>
+
+    <!-- Background decoration -->
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+
+
+    <!-- =========================================
+         NAVIGATION
+    ========================================== -->
+
+    <header class="topbar">
+
+        
+<a href="index.html" class="brand">
+    <span class="brand-icon">
+        <svg
+            viewBox="0 0 48 48"
+            class="shield-logo"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+        >
+            <path
+                d="M24 4 L40 10 V22 C40 32 33 40 24 44 C15 40 8 32 8 22 V10 Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linejoin="round"
+            />
+            <path
+                d="M17 19 C17 14 20 12 24 12 C28 12 31 15 31 19"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+            />
+            <path
+                d="M14 22 C14 15 18 9 24 9 C30 9 34 15 34 22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+            />
+            <path
+                d="M19 21 C19 18 21 16 24 16 C27 16 29 18 29 22 C29 27 27 30 24 33"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+            />
+            <path
+                d="M24 21 V28 M15 25 C15 31 18 35 21 37 M33 25 C33 30 31 34 28 36"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+            />
+        </svg>
+    </span>
+    PROOF<span>LOCK</span>
+</a>
+
+
+
+        <nav>
+
+            <a href="index.html">
+                Seal evidence
+            </a>
+
+            <a href="verify.html" class="active">
+                Verify
+            </a>
+
+        </nav>
+
+
+        <div class="network">
+
+            <span class="network-dot"></span>
+
+            Sepolia network
+
+        </div>
+
+    </header>
+
+
+
+    <!-- =========================================
+         MAIN CONTENT
+    ========================================== -->
+
+    <main class="verify-shell">
+
+
+        <!-- HERO SECTION -->
+
+        <section class="hero">
+
+            <div class="eyebrow">
+
+                <span class="eyebrow-dot"></span>
+
+                BLOCKCHAIN VERIFICATION
+
+            </div>
+
+
+            <h1>
+                Verify your <span>evidence.</span>
+            </h1>
+
+
+            <p>
+                Check whether a file matches its recorded SHA-256
+                fingerprint on the ProofLock blockchain.
+            </p>
+
+        </section>
+
+
+
+        <!-- =========================================
+             VERIFICATION PANEL
+        ========================================== -->
+
+        <section class="panel">
+
+
+            <!-- PANEL HEADER -->
+
+            <div class="panel-head">
+
+                <div>
+
+                    <div class="step">
+                        VERIFICATION
+                    </div>
+
+                    <h2>
+                        Check evidence integrity
+                    </h2>
+
+                    <p>
+                        Upload the original file to compare its
+                        fingerprint with the blockchain record.
+                    </p>
+
+                </div>
+
+
+                <span class="verify-symbol">
+                    ✓
+                </span>
+
+            </div>
+
+
+
+            <!-- =====================================
+                 QR CERTIFICATE INFORMATION
+            ====================================== -->
+
+            <div
+                id="qrRecordCard"
+                class="qr-record"
+                hidden
+            >
+
+                <div class="qr-record-heading">
+
+                    <span class="record-icon">
+                        ⌑
+                    </span>
+
+
+                    <div>
+
+                        <strong>
+                            Certificate fingerprint
+                        </strong>
+
+                        <p>
+                            This fingerprint was provided by the QR certificate.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="expectedHash"
+                    class="hash-value"
+                >
+                    Waiting for fingerprint...
+                </div>
+
+            </div>
+
+
+
+            <!-- =====================================
+                 FILE UPLOAD
+            ====================================== -->
+
+            <input
+                type="file"
+                id="file"
+                hidden
+            >
+
+
+            <label
+                for="file"
+                class="verify-drop"
+                id="uploadZone"
+            >
+
+                <span class="upload-symbol">
+                    ↑
+                </span>
+
+
+                <h3>
+                    Drop your evidence file here
+                </h3>
+
+
+                <p>
+                    or
+                    <span class="upload-link">browse files</span>
+                    from your device
+                </p>
+
+
+                <p class="upload-note">
+                    Select the original file you want to verify.
+                </p>
+
+
+                <span
+                    id="selectedFile"
+                    class="selected-file"
+                >
+                    No file selected
+                </span>
+
+            </label>
+
+
+
+            <!-- =====================================
+                 VERIFY BUTTON
+            ====================================== -->
+
+            <div class="actions">
+
+                <button
+                    type="button"
+                    id="verifyButton"
+                    class="btn primary"
+                >
+                    Verify evidence
+                </button>
+
+            </div>
+
+
+
+            <!-- =====================================
+                 VERIFICATION RESULT
+            ====================================== -->
+
+            <div
+                id="verificationResult"
+                class="result"
+                role="status"
+                aria-live="polite"
+            >
+
+                <div class="result-icon">
+                    i
+                </div>
+
+
+                <div class="result-copy">
+
+                    <h3 id="resultTitle">
+                        Ready to verify
+                    </h3>
+
+
+                    <p id="resultMessage">
+                        Select an evidence file and click Verify
+                        evidence to begin.
+                    </p>
+
+
+                    <p
+                        id="resultDetails"
+                        class="result-details"
+                    ></p>
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =========================================
+             EXPLANATION
+        ========================================== -->
+
+        <section class="notice">
+
+            <span class="notice-icon">
+                i
+            </span>
+
+
+            <p>
+
+                <strong>
+                    What does verification mean?
+                </strong>
+
+                ProofLock compares the uploaded file's SHA-256
+                fingerprint with the fingerprint recorded on the
+                Sepolia blockchain.
+
+                A match indicates that the uploaded file has the
+                same contents as the file represented by that
+                blockchain record.
+
+                It does not prove who originally created the file
+                or whether its contents are truthful.
+
+            </p>
+
+        </section>
+
+
+
+        <!-- =========================================
+             RETURN LINK
+        ========================================== -->
+
+        <div class="verify-back">
+
+            <a href="index.html">
+                ← Back to evidence sealing
+            </a>
+
+        </div>
+
+
+    </main>
+
+
+
+    <!-- =========================================
+         FOOTER
+    ========================================== -->
+
+    <footer>
+
+        <p>
+            PROOFLOCK · DIGITAL EVIDENCE INTEGRITY
+        </p>
+
+        <p>
+            Secured by SHA-256 and the Sepolia blockchain
+        </p>
+
+    </footer>
+
+
+</body>
+
+</html>
