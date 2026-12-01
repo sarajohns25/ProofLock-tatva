@@ -18,6 +18,9 @@
     <!-- Ethers.js for blockchain verification -->
     <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
 
+    <!-- jsPDF for verifier reports -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
     <!-- Main application JavaScript -->
     <script src="app.js" defer></script>
 
@@ -98,6 +101,10 @@
                 Verify
             </a>
 
+            <a href="index.html#caseHistory">
+                Case History
+            </a>
+
         </nav>
 
 
@@ -108,6 +115,13 @@
             Sepolia network
 
         </div>
+
+        <label class="language-control" for="languageSelect">Language
+            <select id="languageSelect" aria-label="Language">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी</option>
+            </select>
+        </label>
 
     </header>
 
@@ -204,11 +218,11 @@
                     <div>
 
                         <strong>
-                            Certificate fingerprint
+                            Case bundle fingerprint
                         </strong>
 
                         <p>
-                            This fingerprint was provided by the QR certificate.
+                            The QR link identifies the bundle. Import the case manifest to compare its individual files.
                         </p>
 
                     </div>
@@ -226,6 +240,19 @@
             </div>
 
 
+            <div class="manifest-import">
+                <label for="manifestFile">Case manifest (JSON)</label>
+                <input
+                    type="file"
+                    id="manifestFile"
+                    accept="application/json,.json"
+                >
+                <p>
+                    Download this JSON manifest with the PDF certificate, then import it here.
+                    It contains the expected filenames and individual hashes.
+                </p>
+            </div>
+
 
             <!-- =====================================
                  FILE UPLOAD
@@ -234,6 +261,7 @@
             <input
                 type="file"
                 id="file"
+                multiple
                 hidden
             >
 
@@ -250,30 +278,31 @@
 
 
                 <h3>
-                    Drop your evidence file here
+                    Drop the case evidence files here
                 </h3>
 
 
                 <p>
                     or
                     <span class="upload-link">browse files</span>
-                    from your device
+                    from your device. Browse again to add more files.
                 </p>
 
 
                 <p class="upload-note">
-                    Select the original file you want to verify.
+                    Select all files from the case. Files are hashed locally in your browser.
                 </p>
 
 
-                <span
-                    id="selectedFile"
-                    class="selected-file"
-                >
-                    No file selected
-                </span>
-
             </label>
+
+            <div
+                id="selectedFile"
+                class="selected-file"
+                aria-live="polite"
+            >
+                No files selected
+            </div>
 
 
 
@@ -288,7 +317,7 @@
                     id="verifyButton"
                     class="btn primary"
                 >
-                    Verify evidence
+                    Verify case
                 </button>
 
             </div>
@@ -328,6 +357,15 @@
                         id="resultDetails"
                         class="result-details"
                     ></p>
+
+                    <button
+                        type="button"
+                        id="downloadVerifierReportButton"
+                        class="btn primary verifier-report-button"
+                        hidden
+                    >
+                        Download Verifier Report
+                    </button>
 
                 </div>
 

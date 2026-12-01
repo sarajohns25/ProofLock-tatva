@@ -118,6 +118,10 @@
                 Verify
             </a>
 
+            <a href="index.html#caseHistory">
+                Case History
+            </a>
+
         </nav>
 
 
@@ -128,6 +132,13 @@
             Sepolia network
 
         </div>
+
+        <label class="language-control" for="languageSelect">Language
+            <select id="languageSelect" aria-label="Language">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी</option>
+            </select>
+        </label>
 
     </header>
 
@@ -188,7 +199,6 @@
         </section>
 
 
-
         <!-- =========================================
              EVIDENCE SEALING PANEL
         ========================================== -->
@@ -211,8 +221,8 @@
                     </h2>
 
                     <p>
-                        Select the file you want to fingerprint and
-                        securely record on the blockchain.
+                        Select multiple evidence files to group them
+                        into one secure case and record on the blockchain
                     </p>
 
                 </div>
@@ -232,6 +242,8 @@
             <input
                 type="file"
                 id="file"
+                multiple
+                aria-label="Select evidence files for the case"
                 hidden
             >
 
@@ -248,14 +260,14 @@
 
 
                 <h3>
-                    Drop your evidence file here
+                    Drop your evidence files here
                 </h3>
 
 
                 <p>
                     or
                     <span class="upload-link">browse files</span>
-                    from your device
+                    from your device. Browse again to add more files.
                 </p>
 
 
@@ -264,14 +276,64 @@
                 </p>
 
 
-                <span
-                    id="selectedFile"
-                    class="selected-file"
-                >
-                    No file selected
-                </span>
-
             </label>
+
+            <div
+                id="selectedFile"
+                class="selected-file"
+                aria-live="polite"
+            >
+                No files selected
+            </div>
+
+            <section class="evidence-context" aria-labelledby="evidenceContextHeading">
+                <div class="evidence-context-heading">
+                    <h3 id="evidenceContextHeading">Evidence context <span>(optional)</span></h3>
+                    <p>These details appear on the certificate only. They are not part of the case fingerprint or blockchain record.</p>
+                </div>
+
+                <div class="evidence-context-grid">
+                    <label class="context-field context-note-field" for="contextNote">
+                        Context note
+                        <textarea
+                            id="contextNote"
+                            rows="3"
+                            maxlength="2000"
+                            placeholder="For example: Screenshots documenting a suspicious conversation."
+                            autocomplete="off"
+                        ></textarea>
+                    </label>
+
+                    <label class="context-field" for="evidencePlatform">
+                        Platform
+                        <select id="evidencePlatform" autocomplete="off">
+                            <option value="">Select a platform (optional)</option>
+                            <option value="WhatsApp">WhatsApp</option>
+                            <option value="Instagram">Instagram</option>
+                            <option value="Facebook">Facebook</option>
+                            <option value="Email">Email</option>
+                            <option value="Telegram">Telegram</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </label>
+
+                    <label class="context-field" for="incidentDate">
+                        Incident date
+                        <input id="incidentDate" type="date" autocomplete="off">
+                    </label>
+
+                    <label class="context-field custom-platform-field" for="customPlatform" hidden>
+                        Platform name
+                        <input
+                            id="customPlatform"
+                            type="text"
+                            maxlength="100"
+                            placeholder="Enter the platform name"
+                            autocomplete="off"
+                        >
+                    </label>
+                </div>
+            </section>
 
 
 
@@ -319,7 +381,7 @@
                         </div>
 
                         <h3>
-                            SHA-256 fingerprint
+                            Combined case fingerprint
                         </h3>
 
                     </div>
@@ -363,7 +425,7 @@
                 <span>i</span>
 
                 <p>
-                    Choose a file and generate its fingerprint to begin.
+                    Choose evidence files and generate their case fingerprint to begin.
                 </p>
 
             </div>
@@ -396,9 +458,7 @@
                     </h3>
 
                     <p>
-                        Your evidence fingerprint has been recorded
-                        on the Sepolia blockchain.
-                        Your certificate is ready.
+                        The case fingerprint is confirmed on Sepolia. Download the PDF certificate and JSON manifest for independent file-by-file verification.
                     </p>
 
 
@@ -408,6 +468,14 @@
                         class="btn primary"
                     >
                         Download PDF certificate
+                    </button>
+
+                    <button
+                        type="button"
+                        id="manifestButton"
+                        class="btn secondary"
+                    >
+                        Download case manifest
                     </button>
 
                 </div>
@@ -425,6 +493,31 @@
 
         </section>
 
+
+
+        <section class="history-section panel" id="caseHistory" aria-labelledby="caseHistoryHeading">
+            <div class="panel-head history-head">
+                <div>
+                    <div class="step">LOCAL RECORDS</div>
+                    <h2 id="caseHistoryHeading">Case History</h2>
+                    <p>Previously sealed cases saved in this browser.</p>
+                </div>
+                <span class="panel-number" aria-hidden="true">↺</span>
+            </div>
+
+            <p class="history-privacy">
+                History is stored only in this browser. Clearing browser storage or switching browsers/devices can make it unavailable. Export a JSON backup to keep a copy.
+            </p>
+
+            <div class="history-actions">
+                <button type="button" id="exportHistoryButton" class="btn secondary">Export History</button>
+                <button type="button" id="clearHistoryButton" class="btn danger">Clear All History</button>
+            </div>
+
+            <p id="historyStatus" class="history-status" role="status" aria-live="polite"></p>
+            <p id="historyEmpty" class="history-empty" hidden>No sealed cases are saved in this browser yet.</p>
+            <div id="caseHistoryList" class="case-history-list" aria-live="polite"></div>
+        </section>
 
 
         <!-- =========================================
