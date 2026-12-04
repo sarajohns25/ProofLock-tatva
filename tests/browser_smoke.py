@@ -302,7 +302,7 @@ class CaseBundleBrowserTests(unittest.TestCase):
             return [normalize('.hero > p'), normalize('.panel-head p'), normalize('.manifest-import p')];
         })()""")
         self.assertEqual(hindi_copy, [
-            "जाँचें कि फ़ाइल का SHA-256 फ़िंगरप्रिंट ProofLock ब्लॉकचेन पर दर्ज फ़िंगरप्रिंट से मेल खाता है या नहीं।",
+            "जाँचें कि फ़ाइल का SHA-256 फ़िंगरप्रिंट PROOFLOCK ब्लॉकचेन पर दर्ज फ़िंगरप्रिंट से मेल खाता है या नहीं।",
             "फ़िंगरप्रिंट की ब्लॉकचेन रिकॉर्ड से तुलना करने के लिए मूल फ़ाइल अपलोड करें।",
             "इस JSON मेनिफ़ेस्ट को PDF प्रमाणपत्र के साथ डाउनलोड करें और यहाँ आयात करें। इसमें अपेक्षित फ़ाइल नाम और अलग-अलग हैश हैं।",
         ])
@@ -312,7 +312,7 @@ class CaseBundleBrowserTests(unittest.TestCase):
             return [normalize('.hero > p'), normalize('.panel-head p'), normalize('.manifest-import p')];
         })()""")
         self.assertEqual(english_copy, [
-            "Check whether a file matches its recorded SHA-256 fingerprint on the ProofLock blockchain.",
+            "Check whether a file matches its recorded SHA-256 fingerprint on the PROOFLOCK blockchain.",
             "Upload the original file to compare its fingerprint with the blockchain record.",
             "Download this JSON manifest with the PDF certificate, then import it here. It contains the expected filenames and individual hashes.",
         ])
@@ -488,21 +488,24 @@ class CaseBundleBrowserTests(unittest.TestCase):
                 files: [{ fileName: `${reference}.txt`, fileHash: '0x' + digit.repeat(64) }]
             });
             saveCaseHistory(make('PL-first', '1'));
-            saveCaseHistory(make('PL-second', '2'));
+            saveCaseHistory(make('PL-middle', '2'));
+            saveCaseHistory(make('PL-third', '3'));
             window.__chainCalls = 0;
             readContract = () => { window.__chainCalls++; return { verify: async () => [true] }; };
             return { cards: $('caseHistoryList').children.length, links: Array.from(document.querySelectorAll('.history-link'), link => link.href), chainCalls: window.__chainCalls };
         })()""")
-        self.assertEqual(result["cards"], 2)
+        self.assertEqual(result["cards"], 3)
         self.assertEqual(result["links"], [
+            "https://sepolia.etherscan.io/tx/" + "0x" + "3" * 64,
             "https://sepolia.etherscan.io/tx/" + "0x" + "2" * 64,
             "https://sepolia.etherscan.io/tx/" + "0x" + "1" * 64,
         ])
-        self.devtools.evaluate("document.querySelector('.history-card .danger-text').click()")
-        self.assertEqual(self.devtools.evaluate("JSON.parse(localStorage.getItem('prooflock-case-history-v1')).length"), 1)
-        self.assertEqual(self.devtools.evaluate("$('caseHistoryList').children.length"), 1)
+        self.devtools.evaluate("Array.from(document.querySelectorAll('.history-card')).find(card => card.querySelector('h3').textContent === 'PL-middle').querySelector('.danger-text').click()")
+        remaining = self.devtools.evaluate("({ stored: JSON.parse(localStorage.getItem('prooflock-case-history-v1')).map(record => record.caseReference), rendered: Array.from($('caseHistoryList').children, card => card.querySelector('h3').textContent) })")
+        self.assertEqual(remaining["stored"], ["PL-third", "PL-first"])
+        self.assertEqual(remaining["rendered"], ["PL-third", "PL-first"])
         self.devtools.evaluate("window.confirm = message => { window.__confirmMessage = message; return false; }; $('clearHistoryButton').click()")
-        self.assertEqual(self.devtools.evaluate("JSON.parse(localStorage.getItem('prooflock-case-history-v1')).length"), 1)
+        self.assertEqual(self.devtools.evaluate("JSON.parse(localStorage.getItem('prooflock-case-history-v1')).map(record => record.caseReference)"), ["PL-third", "PL-first"])
         self.devtools.evaluate("window.confirm = message => { window.__confirmMessage = message; return true; }; $('clearHistoryButton').click()")
         self.assertIsNone(self.devtools.evaluate("localStorage.getItem('prooflock-case-history-v1')"))
         self.assertTrue(self.devtools.evaluate("window.__confirmMessage.includes('Clear all local case history')"))
@@ -536,6 +539,45 @@ class CaseBundleBrowserTests(unittest.TestCase):
         self.assertEqual(exported["empty"]["cases"], [])
         self.assertNotIn("contextNote", json.dumps(exported))
         self.assertNotIn("evidence contents", json.dumps(exported))
+
+    def test_direct_browser_history_import_is_atomic_and_preserves_local_storage(self):
+        self.open_page("case-history.html", "document.readyState === 'complete' && $('importLocalHistoryButton') !== null")
+        result = self.devtools.evaluate("""(async () => {
+            const verification = { verificationReference: 'PLV-local', overallResult: 'FULL MATCH',
+                bundleFingerprintChecked: '0x' + 'a'.repeat(64), blockchainVerificationStatus: 'verified' };
+            const source = [{ caseReference: 'PL-e05e7272-63ca-4b27-ba4b-05a4f139bbcf',
+                bundleFingerprint: '0x' + '8'.repeat(64), timestamp: 1234567890,
+                transactionHash: '0x' + 'b'.repeat(64), walletAddress: '0x' + 'c'.repeat(40),
+                network: 'Ethereum Sepolia', chainId: 11155111,
+                files: [{ fileName: 'chat_export.txt', fileHash: '0x' + 'd'.repeat(64) }],
+                verificationHistory: [verification] }];
+            const raw = JSON.stringify(source);
+            localStorage.setItem('prooflock-case-history-v1', raw);
+            window.__requests = [];
+            window.fetch = async (url, options = {}) => {
+                const path = String(url);
+                window.__requests.push({ path, method: options.method || 'GET', body: options.body || null });
+                let payload = {};
+                if (path === '/api/auth/csrf') payload = { csrfToken: 'browser-import-test-token' };
+                else if (path === '/api/cases/import') payload = { imported: 1, duplicates: 0 };
+                else if (path === '/api/cases') payload = { cases: [] };
+                return { ok: true, status: 200, json: async () => payload };
+            };
+            $('importLocalHistoryButton').click();
+            await new Promise(resolve => setTimeout(resolve, 50));
+            const request = window.__requests.find(item => item.path === '/api/cases/import');
+            return { request, requests: window.__requests, stored: localStorage.getItem('prooflock-case-history-v1'), message: $('historyMessage').textContent };
+        })()""")
+        self.assertIsNotNone(result["request"])
+        self.assertEqual(result["request"]["method"], "POST")
+        self.assertEqual(result["request"]["path"], "/api/cases/import")
+        self.assertEqual(sum(1 for request in result["requests"] if request["path"] == "/api/cases/import"), 1)
+        self.assertEqual(result["request"]["body"], json.dumps({
+            "format": "prooflock-case-history", "version": 1,
+            "cases": json.loads(result["stored"]),
+        }, separators=(",", ":")))
+        self.assertEqual(result["stored"], self.devtools.evaluate("localStorage.getItem('prooflock-case-history-v1')"))
+        self.assertIn("1 new case(s)", result["message"])
 
     def test_history_copy_local_storage_failures_and_invalid_transaction_link(self):
         self.open_page("index.html", "document.readyState === 'complete' && typeof saveCaseHistory === 'function'")
@@ -716,7 +758,7 @@ class CaseBundleBrowserTests(unittest.TestCase):
             })()"""
         )
         self.assertTrue(result["savedName"].startswith("ProofLock_Case_"))
-        self.assertIn("https://sarajohns25.github.io/Prooflock-tatva/verify.html?bundle=", result["qrText"])
+        self.assertTrue(result["qrText"].endswith("/verify.html?bundle=" + result["record"]["bundleHash"]))
         self.assertGreater(result["pageCount"], 1)
 
     def test_evidence_context_certificate_and_privacy(self):

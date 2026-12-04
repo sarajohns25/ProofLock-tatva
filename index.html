@@ -6,11 +6,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>ProofLock | Digital Evidence Integrity</title>
+    <title>PROOFLOCK | Digital Evidence Integrity</title>
 
     <meta
         name="description"
-        content="Secure digital evidence with SHA-256 fingerprinting and blockchain verification using ProofLock."
+        content="Secure digital evidence with SHA-256 fingerprinting and blockchain verification using PROOFLOCK."
     >
 
     <link rel="stylesheet" href="style.css">
@@ -120,6 +120,10 @@
 
             <a href="index.html#caseHistory">
                 Case History
+            </a>
+
+            <a href="/account?mode=login&next=%2Fcase-history">
+                Account
             </a>
 
         </nav>
@@ -272,7 +276,7 @@
 
 
                 <p class="upload-note">
-                    The original file is not uploaded or stored by ProofLock.
+                    The original file is not uploaded or stored by PROOFLOCK.
                 </p>
 
 
@@ -506,15 +510,18 @@
             </div>
 
             <p class="history-privacy">
-                History is stored only in this browser. Clearing browser storage or switching browsers/devices can make it unavailable. Export a JSON backup to keep a copy.
+                History is stored in this browser for this site address. GitHub Pages, Live Server and Flask have separate browser storage. Export a JSON backup from the site where the records exist before importing it into a private account. Clearing browser storage or switching browsers/devices can make local records unavailable.
             </p>
 
             <div class="history-actions">
                 <button type="button" id="exportHistoryButton" class="btn secondary">Export History</button>
                 <button type="button" id="clearHistoryButton" class="btn danger">Clear All History</button>
+                <a class="btn secondary" href="/case-history">Open private Case History</a>
+                <a class="btn secondary" href="/account?mode=login&next=%2Fcase-history">Sign in / Create account</a>
             </div>
 
             <p id="historyStatus" class="history-status" role="status" aria-live="polite"></p>
+            <button type="button" id="retryRemoteSaveButton" class="btn secondary" hidden>Retry account save</button>
             <p id="historyEmpty" class="history-empty" hidden>No sealed cases are saved in this browser yet.</p>
             <div id="caseHistoryList" class="case-history-list" aria-live="polite"></div>
         </section>
@@ -597,9 +604,9 @@
 
                 <strong>Your files stay private.</strong>
 
-                ProofLock generates the fingerprint directly in
+                PROOFLOCK generates the fingerprint directly in
                 your browser. The original evidence file is not
-                uploaded to the blockchain or stored by ProofLock.
+                uploaded to the blockchain or stored by PROOFLOCK.
                 Only its fingerprint is recorded.
 
             </p>

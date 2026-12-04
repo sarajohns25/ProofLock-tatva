@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>PROOFLOCK | Account</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="account.js" defer></script>
+</head>
+<body>
+  <div class="glow glow-a"></div><div class="glow glow-b"></div>
+  <header class="topbar account-topbar">
+    <a class="brand" href="/"><span class="brand-name">PROOFLOCK</span></a>
+    <nav><a class="copy" href="/">Return to PROOFLOCK</a></nav>
+  </header>
+  <main class="account-shell">
+    <section class="panel account-panel" aria-labelledby="accountHeading">
+      <div class="step">SECURE CASE HISTORY</div>
+      <h1 id="accountHeading">Sign in to PROOFLOCK</h1>
+      <p class="account-intro">Create an account or sign in to keep your case records private and available across devices.</p>
+      <div class="account-tabs" role="tablist" aria-label="Account actions">
+        <button type="button" id="loginTab" class="btn secondary" role="tab">Sign in</button>
+        <button type="button" id="registerTab" class="btn secondary" role="tab">Create account</button>
+      </div>
+      <p id="accountMessage" role="status" aria-live="polite" class="account-message"></p>
+      <form id="loginForm" class="account-form">
+        <label>Email address<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+        <label>Password<input name="password" type="password" maxlength="256" autocomplete="current-password" required></label>
+        <button class="btn primary" type="submit">Sign in</button>
+      </form>
+      <form id="registerForm" class="account-form" hidden>
+        <label>Username<input name="username" minlength="2" maxlength="60" autocomplete="username" required></label>
+        <label>Email address<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+        <label>Password<input name="password" type="password" minlength="12" maxlength="256" autocomplete="new-password" required aria-describedby="passwordHint"></label>
+        <small id="passwordHint">Use at least 12 characters with letters and numbers.</small>
+        <button class="btn primary" type="submit">Create account</button>
+      </form>
+    </section>
+  </main>
+  <footer><p>PROOFLOCK · DIGITAL EVIDENCE INTEGRITY</p><p>Private case records · Secure sessions</p></footer>
+</body>
+</html>

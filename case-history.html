@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>PROOFLOCK | Case History</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="case-history.js" defer></script>
+</head>
+<body>
+  <div class="glow glow-a"></div><div class="glow glow-b"></div>
+  <header class="topbar account-topbar">
+    <a class="brand" href="/"><span class="brand-name">PROOFLOCK</span></a>
+    <nav class="history-nav"><span id="signedInAs"></span><button id="logoutButton" class="copy" type="button">Log out</button><a class="copy" href="/">Return to PROOFLOCK</a></nav>
+  </header>
+  <main class="account-shell history-shell">
+    <section class="panel account-panel">
+      <div class="step">PRIVATE RECORDS</div>
+      <h1>Case History</h1>
+      <p class="account-intro">Only cases saved to your account are listed here. Original evidence files are never uploaded.</p>
+      <div class="history-actions">
+        <button id="importLocalHistoryButton" class="btn secondary" type="button">Import saved browser history</button>
+        <label class="btn secondary import-file-label" for="historyImportFile">Choose exported JSON file</label>
+        <input id="historyImportFile" type="file" accept=".json,application/json" aria-label="Choose ProofLock browser-history JSON export">
+        <button id="importHistoryFileButton" class="btn primary" type="button" disabled>Import selected JSON</button>
+      </div>
+      <p id="historyMessage" class="account-message" role="status" aria-live="polite">Loading your cases…</p>
+      <div id="remoteCaseList" class="case-history-list"></div>
+      <div id="remoteCaseDetail" hidden></div>
+      <p id="remoteEmpty" class="history-empty" hidden>No cases have been saved to this account yet. After a successful seal, save its existing case record here.</p>
+    </section>
+  </main>
+  <footer><p>PROOFLOCK · DIGITAL EVIDENCE INTEGRITY</p><p>Private case records · Session protected</p></footer>
+</body>
+</html>

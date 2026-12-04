@@ -1,0 +1,4 @@
+-- Migration 002 supports missing legacy fields in imported browser history.
+-- Run the schema-aware, rerunnable migration instead of applying blind ALTERs:
+--     python migrations/apply_002_import_original_history.py
+-- It checks information_schema before each change and never drops tables or rows.

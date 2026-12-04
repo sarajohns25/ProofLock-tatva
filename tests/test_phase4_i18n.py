@@ -75,7 +75,7 @@ class Phase4LocalizationTests(unittest.TestCase):
                       "function generateVerifierReport()", "Case successfully sealed",
                       "VERIFIER REPORT", "Ethereum Sepolia"):
             self.assertIn(value, APP)
-        self.assertIn("ProofLock case manifest v", APP)
+        self.assertIn("PROOFLOCK case manifest v", APP)
 
     def test_both_html_documents_remain_utf8(self):
         self.assertIn('<meta charset="UTF-8">', INDEX)

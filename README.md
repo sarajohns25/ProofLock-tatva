@@ -1,13 +1,13 @@
-# ProofLock – Enhanced Version
+# PROOFLOCK – Enhanced Version
 
 ### Blockchain-Based Digital Evidence Integrity and Verification Platform
 ---
 
-ProofLock is a project I developed to address a problem with digital evidence: how can we check whether a file has been changed after it was originally registered?
+PROOFLOCK is a project I developed to address a problem with digital evidence: how can we check whether a file has been changed after it was originally registered?
 
 The idea is to use SHA-256 hashing and blockchain technology to create a record of digital evidence that can be independently verified later.
 
-The original version of ProofLock supported registering and verifying individual files. In this enhanced version, I have extended it to support multiple files in one case, generate detailed PDF certificates and verification reports, add optional evidence context, and provide an English and Hindi interface.
+The original version of PROOFLOCK supported registering and verifying individual files. In this enhanced version, I have extended it to support multiple files in one case, generate detailed PDF certificates and verification reports, add optional evidence context, and provide an English and Hindi interface.
 
 The application runs in the browser, and the original evidence files are not uploaded to a central server or stored on the blockchain.
 
@@ -25,13 +25,13 @@ One problem with digital evidence is that files can be modified after they are c
 
 I wanted to build a system that could help users register digital evidence and check later whether the files still contain the same data.
 
-ProofLock uses cryptographic hashing to generate fingerprints for files and the Ethereum Sepolia blockchain to register those fingerprints.
+PROOFLOCK uses cryptographic hashing to generate fingerprints for files and the Ethereum Sepolia blockchain to register those fingerprints.
 
 The enhanced version takes this further by allowing multiple related files to be handled as one case instead of registering every file separately.
 
 ## 2. What Has Been Improved?
 
-The original ProofLock implementation focused on single-file hashing, blockchain registration and verification.
+The original PROOFLOCK implementation focused on single-file hashing, blockchain registration and verification.
 
 While working on the enhanced version, I identified areas where the workflow could be made more useful, especially when dealing with multiple evidence files.
 
@@ -45,7 +45,7 @@ The following improvements were made:
 | Multilingual Interface | The application now supports English and Hindi.                                        |
 | Case History           | Previously registered cases can be viewed and exported from the browser.               |
 
-These changes extend the original workflow while retaining the existing ProofLock smart contract.
+These changes extend the original workflow while retaining the existing PROOFLOCK smart contract.
 
 ## 3. Features
 
@@ -53,7 +53,7 @@ These changes extend the original workflow while retaining the existing ProofLoc
 
 One of the main changes is the ability to register multiple evidence files as a single case.
 
-Instead of hashing and registering each file separately, ProofLock now generates an individual SHA-256 hash for every selected file and combines those hashes to create one case bundle fingerprint.
+Instead of hashing and registering each file separately, PROOFLOCK now generates an individual SHA-256 hash for every selected file and combines those hashes to create one case bundle fingerprint.
 
 Users can:
 
@@ -83,13 +83,13 @@ The registration process includes:
 - Wallet address identification.
 - Blockchain-based fingerprint verification.
 
-The existing ProofLock smart contract is reused for this functionality.
+The existing PROOFLOCK smart contract is reused for this functionality.
 
 Only the combined case fingerprint is submitted to the contract. The actual evidence files and their contents are never stored on-chain.
 
 ### 3.3 PDF Case Certificate
 
-After a successful registration, ProofLock generates a downloadable PDF Case Certificate.
+After a successful registration, PROOFLOCK generates a downloadable PDF Case Certificate.
 
 I added this so that users have a document containing the important details of their registered case.
 
@@ -109,7 +109,7 @@ The certificate also supports multiple pages so that cases with several evidence
 
 ### 3.4 JSON Case Manifest
 
-Along with the certificate, ProofLock generates a JSON case manifest.
+Along with the certificate, PROOFLOCK generates a JSON case manifest.
 
 This file is important for multi-file verification because the blockchain stores only the combined bundle fingerprint, not the individual file list.
 
@@ -234,7 +234,7 @@ The final addition is a Case History section.
 
 I wanted users to be able to revisit previously registered cases without having to search manually for their certificates and transaction details.
 
-After a successful blockchain transaction is confirmed, ProofLock saves a case record in the browser's local storage.
+After a successful blockchain transaction is confirmed, PROOFLOCK saves a case record in the browser's local storage.
 
 Users can:
 
@@ -338,7 +338,7 @@ The overall workflow can be divided into two parts: registering evidence and ver
 
 ## 6. Smart Contract Details
 
-ProofLock uses the existing smart contract deployed on Ethereum Sepolia.
+PROOFLOCK uses the existing smart contract deployed on Ethereum Sepolia.
 
 **Network:** Ethereum Sepolia
 
@@ -375,9 +375,9 @@ Privacy was an important consideration while extending the application.
 
 ### Requirements
 
+- Python 3.11 or newer.
+- MySQL 8.0 for authenticated Case History.
 - A modern web browser.
-- Visual Studio Code.
-- Live Server extension.
 - MetaMask browser extension.
 - Ethereum Sepolia network configuration.
 - Sepolia test ETH for registering cases.
@@ -396,11 +396,16 @@ cd Prooflock-tatva
 
 ### Start the Application
 
-1. Open the project folder in Visual Studio Code.
-2. Install the Live Server extension if required.
-3. Open `index.html`.
-4. Right-click and select **Open with Live Server**.
-5. The application will open in your browser.
+1. Configure the project-root `.env` and database as described in [CASE_HISTORY_SETUP.md](CASE_HISTORY_SETUP.md).
+2. Create and activate a virtual environment, then install `requirements.txt`.
+3. Stop VS Code Live Server so Flask can use the original `127.0.0.1:5500` origin.
+4. From the project root, run:
+
+```powershell
+flask --app server run --host 127.0.0.1 --port 5500
+```
+
+5. Open `http://127.0.0.1:5500/`. Flask serves the frontend and authenticated API together. Keep this exact origin and browser profile to retain access to the original Local Records.
 
 The verification page can also be opened directly:
 
@@ -408,7 +413,7 @@ The verification page can also be opened directly:
 http://127.0.0.1:5500/verify.html
 ```
 
-The port may be different depending on your Live Server configuration.
+Open the verification page at `http://127.0.0.1:5500/verify.html`.
 
 ### MetaMask Setup
 
@@ -465,9 +470,15 @@ The tests cover:
 
 The browser tests use real browser functionality where possible. External PDF libraries and blockchain interactions are mocked in tests where appropriate.
 
+### Authenticated Case History backend
+
+The existing browser Case History remains available. An optional Flask/MySQL Case History service adds accounts and owner-scoped remote records. To configure MySQL, set secrets, apply the schema, and run the service, follow [CASE_HISTORY_SETUP.md](CASE_HISTORY_SETUP.md). Static GitHub Pages hosting does not run the Python service; deploy the project behind HTTPS to enable accounts.
+
+The authenticated service does not send blockchain transactions. Existing successful seal data is saved after confirmation. Browser-local history can be imported explicitly; unavailable file sizes and context values are not inferred.
+
 ## 11. Limitations
 
-ProofLock focuses on checking digital evidence integrity. It is not a complete digital forensics or legal evidence management system.
+PROOFLOCK focuses on checking digital evidence integrity. It is not a complete digital forensics or legal evidence management system.
 
 There are a few important limitations to understand:
 
@@ -477,9 +488,9 @@ There are a few important limitations to understand:
 - Ethereum Sepolia is a test network, not Ethereum Mainnet.
 - Registering evidence requires a compatible wallet and Sepolia test ETH.
 - Blockchain transactions and records are publicly accessible.
-- Case History depends on browser storage and can be lost if that storage is cleared.
+- Browser-local Case History can be lost if browser storage is cleared; the optional authenticated history service stores account records in MySQL when deployed and configured.
 - Users should export their history if they need a separate backup.
-- ProofLock does not replace professional forensic examination or applicable legal procedures.
+- PROOFLOCK does not replace professional forensic examination or applicable legal procedures.
 
 ## 12. Future Scope
 
@@ -494,7 +505,7 @@ There is still room to extend the project further. Some possible improvements in
 
 ## 13. Conclusion
 
-ProofLock started as a project focused on registering and verifying individual digital files. While developing the enhanced version, I wanted to make the process more practical for cases involving multiple pieces of evidence.
+PROOFLOCK started as a project focused on registering and verifying individual digital files. While developing the enhanced version, I wanted to make the process more practical for cases involving multiple pieces of evidence.
 
 The addition of Case Bundles, PDF certificates, Verifier Reports, Evidence Context, English and Hindi support, and Case History has extended the original workflow into a more complete evidence integrity platform.
 

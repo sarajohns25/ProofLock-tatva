@@ -1,4 +1,4 @@
-// ProofLock TATVA case bundles. Evidence bytes are hashed locally and never uploaded.
+// PROOFLOCK case bundles. Evidence bytes are hashed locally and never uploaded.
 const CONTRACT_ADDRESS = "0xb1d599e8f01920d3181Cf71D2fDA0762E0d79dfc";
 const CONTRACT_ABI = [
     "function seal(bytes32 fileHash)",
@@ -6,10 +6,12 @@ const CONTRACT_ABI = [
 ];
 const SEPOLIA_CHAIN_ID = 11155111;
 const SEPOLIA_RPC = "https://ethereum-sepolia-rpc.publicnode.com";
-const VERIFY_URL = "https://sarajohns25.github.io/Prooflock-tatva/verify.html";
+// Build the certificate link from the origin that serves this unified app.
+// A public demo deployment therefore emits its own HTTPS URL; local runs stay local.
+const VERIFY_URL = new URL("verify.html", window.location.href).href.split("?")[0];
 const DISCLAIMER = [
     "This certificate confirms that the recorded evidence files match the fingerprints registered",
-    "in the ProofLock blockchain record. It does not establish the original authenticity, ownership,",
+    "in the PROOFLOCK blockchain record. It does not establish the original authenticity, ownership,",
     "authorship or truthfulness of the evidence."
 ].join(" ");
 const BUNDLE_SERIALIZATION = [
@@ -33,8 +35,8 @@ const isSealingPage = Boolean($("sealButton"));
 
 // Shared interface translations. English is the source language and fallback.
 const UI_TRANSLATIONS = {
-    "ProofLock | Digital Evidence Integrity": "ProofLock | डिजिटल साक्ष्य की अखंडता",
-    "Verify Evidence | ProofLock": "साक्ष्य सत्यापित करें | ProofLock",
+    "PROOFLOCK | Digital Evidence Integrity": "PROOFLOCK | डिजिटल साक्ष्य की अखंडता",
+    "Verify Evidence | PROOFLOCK": "साक्ष्य सत्यापित करें | PROOFLOCK",
     "STEP 01": "चरण 01",
     "STEP 02": "चरण 02",
     "STEP 03": "चरण 03",
@@ -55,7 +57,7 @@ const UI_TRANSLATIONS = {
     "or": "या",
     "browse files": "फ़ाइलें चुनें",
     "from your device. Browse again to add more files.": "अपने डिवाइस से। और फ़ाइलें जोड़ने के लिए फिर से चुनें।",
-    "The original file is not uploaded or stored by ProofLock.": "मूल फ़ाइल ProofLock पर अपलोड या संग्रहीत नहीं होती।",
+    "The original file is not uploaded or stored by PROOFLOCK.": "मूल फ़ाइल PROOFLOCK पर अपलोड या संग्रहीत नहीं होती।",
     "No files selected": "कोई फ़ाइल नहीं चुनी गई",
     "Evidence context": "साक्ष्य संदर्भ",
     "(optional)": "(वैकल्पिक)",
@@ -84,12 +86,12 @@ const UI_TRANSLATIONS = {
     "Record the fingerprint on the Sepolia blockchain.": "फ़िंगरप्रिंट को Sepolia ब्लॉकचेन पर दर्ज करें।",
     "Use your certificate or upload the file to check its integrity.": "अखंडता जाँचने के लिए प्रमाणपत्र का उपयोग करें या फ़ाइल अपलोड करें।",
     "Your files stay private.": "आपकी फ़ाइलें निजी रहती हैं।",
-    "ProofLock generates the fingerprint directly in your browser. The original evidence file is not uploaded to the blockchain or stored by ProofLock. Only its fingerprint is recorded.": "ProofLock सीधे आपके ब्राउज़र में फ़िंगरप्रिंट बनाता है। मूल साक्ष्य फ़ाइल ब्लॉकचेन पर अपलोड या ProofLock द्वारा संग्रहीत नहीं होती। केवल उसका फ़िंगरप्रिंट दर्ज किया जाता है।",
+    "PROOFLOCK generates the fingerprint directly in your browser. The original evidence file is not uploaded to the blockchain or stored by PROOFLOCK. Only its fingerprint is recorded.": "PROOFLOCK सीधे आपके ब्राउज़र में फ़िंगरप्रिंट बनाता है। मूल साक्ष्य फ़ाइल ब्लॉकचेन पर अपलोड या PROOFLOCK द्वारा संग्रहीत नहीं होती। केवल उसका फ़िंगरप्रिंट दर्ज किया जाता है।",
     "Powered by SHA-256 and the Sepolia blockchain": "SHA-256 और Sepolia ब्लॉकचेन द्वारा संचालित",
     "BLOCKCHAIN VERIFICATION": "ब्लॉकचेन सत्यापन",
     "Verify your": "अपना सत्यापन करें",
     "evidence.": "साक्ष्य।",
-    "Check whether a file matches its recorded SHA-256 fingerprint on the ProofLock blockchain.": "जाँचें कि फ़ाइल का SHA-256 फ़िंगरप्रिंट ProofLock ब्लॉकचेन पर दर्ज फ़िंगरप्रिंट से मेल खाता है या नहीं।",
+    "Check whether a file matches its recorded SHA-256 fingerprint on the PROOFLOCK blockchain.": "जाँचें कि फ़ाइल का SHA-256 फ़िंगरप्रिंट PROOFLOCK ब्लॉकचेन पर दर्ज फ़िंगरप्रिंट से मेल खाता है या नहीं।",
     "VERIFICATION": "सत्यापन",
     "Check evidence integrity": "साक्ष्य की अखंडता जाँचें",
     "Upload the original file to compare its fingerprint with the blockchain record.": "फ़िंगरप्रिंट की ब्लॉकचेन रिकॉर्ड से तुलना करने के लिए मूल फ़ाइल अपलोड करें।",
@@ -105,7 +107,7 @@ const UI_TRANSLATIONS = {
     "Select an evidence file and click Verify evidence to begin.": "शुरू करने के लिए साक्ष्य फ़ाइल चुनें और सत्यापित करें पर क्लिक करें।",
     "Download Verifier Report": "सत्यापन रिपोर्ट डाउनलोड करें",
     "What does verification mean?": "सत्यापन का क्या अर्थ है?",
-    "ProofLock compares the uploaded file's SHA-256 fingerprint with the fingerprint recorded on the Sepolia blockchain. A match indicates that the uploaded file has the same contents as the file represented by that blockchain record. It does not prove who originally created the file or whether its contents are truthful.": "ProofLock अपलोड की गई फ़ाइल के SHA-256 फ़िंगरप्रिंट की तुलना Sepolia ब्लॉकचेन पर दर्ज फ़िंगरप्रिंट से करता है। मेल का अर्थ है कि अपलोड की गई फ़ाइल की सामग्री ब्लॉकचेन रिकॉर्ड वाली फ़ाइल जैसी है। इससे यह साबित नहीं होता कि फ़ाइल किसने बनाई या उसकी सामग्री सत्य है।",
+    "PROOFLOCK compares the uploaded file's SHA-256 fingerprint with the fingerprint recorded on the Sepolia blockchain. A match indicates that the uploaded file has the same contents as the file represented by that blockchain record. It does not prove who originally created the file or whether its contents are truthful.": "PROOFLOCK अपलोड की गई फ़ाइल के SHA-256 फ़िंगरप्रिंट की तुलना Sepolia ब्लॉकचेन पर दर्ज फ़िंगरप्रिंट से करता है। मेल का अर्थ है कि अपलोड की गई फ़ाइल की सामग्री ब्लॉकचेन रिकॉर्ड वाली फ़ाइल जैसी है। इससे यह साबित नहीं होता कि फ़ाइल किसने बनाई या उसकी सामग्री सत्य है।",
     "← Back to evidence sealing": "← साक्ष्य सील करने पर वापस जाएँ",
     "Secured by SHA-256 and the Sepolia blockchain": "SHA-256 और Sepolia ब्लॉकचेन द्वारा सुरक्षित",
     "Case History": "केस इतिहास",
@@ -176,7 +178,7 @@ const UI_TRANSLATIONS = {
     "Generate the case fingerprint first.": "पहले केस फ़िंगरप्रिंट बनाएँ।",
     "Case successfully sealed on Ethereum Sepolia.": "केस Ethereum Sepolia पर सफलतापूर्वक सील किया गया।",
     "View transaction on Etherscan": "Etherscan पर लेनदेन देखें",
-    "This certificate confirms that the recorded evidence files match the fingerprints registered in the ProofLock blockchain record. It does not establish the original authenticity, ownership, authorship or truthfulness of the evidence.": "यह प्रमाणपत्र पुष्टि करता है कि दर्ज की गई साक्ष्य फ़ाइलें ProofLock ब्लॉकचेन रिकॉर्ड में पंजीकृत फ़िंगरप्रिंट से मेल खाती हैं। यह साक्ष्य की मूल प्रामाणिकता, स्वामित्व, लेखकत्व या सत्यता स्थापित नहीं करता।",
+    "This certificate confirms that the recorded evidence files match the fingerprints registered in the PROOFLOCK blockchain record. It does not establish the original authenticity, ownership, authorship or truthfulness of the evidence.": "यह प्रमाणपत्र पुष्टि करता है कि दर्ज की गई साक्ष्य फ़ाइलें PROOFLOCK ब्लॉकचेन रिकॉर्ड में पंजीकृत फ़िंगरप्रिंट से मेल खाती हैं। यह साक्ष्य की मूल प्रामाणिकता, स्वामित्व, लेखकत्व या सत्यता स्थापित नहीं करता।",
     "Language": "भाषा",
     "Select one or more files to begin.": "शुरू करने के लिए एक या अधिक फ़ाइलें चुनें।",
     "Generate the case fingerprint to continue.": "जारी रखने के लिए केस फ़िंगरप्रिंट बनाएँ।",
@@ -390,6 +392,104 @@ function saveCaseHistory(record) {
     }
     renderHistory();
     return true;
+}
+
+const REMOTE_CASE_PENDING_KEY = "prooflock-pending-remote-case-v1";
+let remoteCsrfToken = "";
+let pendingRemoteCaseData = null;
+function keepPendingRemoteCase(payload) {
+    pendingRemoteCaseData = payload;
+    try { sessionStorage.setItem(REMOTE_CASE_PENDING_KEY, JSON.stringify(payload)); }
+    catch (_) { /* The current page still retains the retry data in memory. */ }
+    if ($("retryRemoteSaveButton")) $("retryRemoteSaveButton").hidden = false;
+}
+async function getRemoteCsrf() {
+    const response = await fetch("/api/auth/csrf", { credentials: "same-origin" });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error || "Case History service is unavailable.");
+    remoteCsrfToken = body.csrfToken;
+}
+async function saveRemoteVerification(caseId, verification) {
+    await getRemoteCsrf();
+    const response = await fetch(`/api/cases/${encodeURIComponent(caseId)}/verifications`, {
+        method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": remoteCsrfToken },
+        body: JSON.stringify({
+            overallResult: verification.result,
+            bundleFingerprintChecked: verification.bundleHash,
+            blockchainVerificationStatus: verification.fingerprintExists,
+            individualEvidenceResults: verification.rows
+        })
+    });
+    if (!response.ok) throw new Error("save failed");
+}
+async function sendRemoteCase(payload) {
+    if (!remoteCsrfToken) await getRemoteCsrf();
+    const response = await fetch("/api/cases", {
+        method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": remoteCsrfToken },
+        body: JSON.stringify(payload)
+    });
+    const body = await response.json();
+    if (!response.ok) throw Object.assign(new Error(body.error || "Case History save failed."), { status: response.status });
+    sessionStorage.removeItem(REMOTE_CASE_PENDING_KEY);
+    pendingRemoteCaseData = null;
+    if ($("retryRemoteSaveButton")) $("retryRemoteSaveButton").hidden = true;
+    return body;
+}
+function remoteCasePayload(record) {
+    return {
+        manifest: {
+            format: record.format, version: record.version, caseReference: record.caseReference,
+            bundleHash: record.bundleHash,
+            files: record.files.map(file => ({ fileName: file.fileName, fileSize: file.fileSize, fileHash: file.fileHash }))
+        },
+        transactionHash: record.transactionHash,
+        walletAddress: record.walletAddress,
+        timestamp: record.timestamp,
+        network: record.network || "Ethereum Sepolia",
+        chainId: record.chainId || SEPOLIA_CHAIN_ID,
+        contextNote: $("contextNote")?.value.trim() || "",
+        platform: evidencePlatform?.value === "Other"
+            ? $("customPlatform")?.value.trim() || "Other"
+            : evidencePlatform?.value || "",
+        incidentDate: $("incidentDate")?.value || ""
+    };
+}
+async function saveRemoteCaseAfterSeal(record) {
+    const payload = remoteCasePayload(record);
+    try {
+        const meResponse = await fetch("/api/auth/me", { credentials: "same-origin" });
+        if (!meResponse.ok) throw new Error("Case History service is unavailable.");
+        const me = await meResponse.json();
+        if (!me.authenticated) {
+            keepPendingRemoteCase(payload);
+            setHistoryStatus("Case sealed successfully. Sign in to save it to your private account; no new transaction will be sent.");
+            return;
+        }
+        await sendRemoteCase(payload);
+        setHistoryStatus("Case sealed and saved to your private Case History.");
+    } catch (error) {
+        keepPendingRemoteCase(payload);
+        setHistoryStatus(`Case sealed successfully, but account history could not be saved (${error.message}). Retry from this browser session; no new transaction will be sent.`);
+    }
+}
+async function retryPendingRemoteCase() {
+    let payload = pendingRemoteCaseData;
+    try { payload ||= JSON.parse(sessionStorage.getItem(REMOTE_CASE_PENDING_KEY) || "null"); }
+    catch (_) { sessionStorage.removeItem(REMOTE_CASE_PENDING_KEY); return; }
+    if (!payload) return;
+    try {
+        const response = await fetch("/api/auth/me", { credentials: "same-origin" });
+        if (!response.ok || !(await response.json()).authenticated) return;
+        await sendRemoteCase(payload);
+        setHistoryStatus("Previously sealed case saved to your private Case History. No blockchain transaction was sent.");
+    } catch (_) {
+        setHistoryStatus("A previously sealed case is waiting to be saved. Sign in or retry when Case History is available; no transaction will be sent.");
+    }
+}
+if ($("retryRemoteSaveButton")) {
+    $("retryRemoteSaveButton").addEventListener("click", retryPendingRemoteCase);
 }
 
 function appendHistoryField(container, labelText, value) {
@@ -941,6 +1041,7 @@ if (sealButton) sealButton.addEventListener("click", async () => {
         setHistoryStatus(historySaved
             ? "Case history saved in this browser."
             : "History could not be saved in this browser. The case was still sealed successfully.");
+        await saveRemoteCaseAfterSeal(sealedRecord);
         const status = $("sealStatus");
         setStatus("success", "", "Case successfully sealed on Ethereum Sepolia.");
         const p = status.querySelector("p");
@@ -984,7 +1085,7 @@ function createPdfLayout(pdf) {
         pdf.setTextColor(255, 255, 255);
         pdf.setFont("helvetica", "bold");
         pdf.setFontSize(20);
-        pdf.text("PROOFLOCK TATVA", 18, 17);
+        pdf.text("PROOFLOCK", 18, 17);
         pdf.setFont("helvetica", "normal");
         pdf.setFontSize(8);
         pdf.setTextColor(213, 202, 235);
@@ -1070,8 +1171,8 @@ async function generateCertificate() {
 
     layout.addField("Case reference", data.caseReference || data.transactionHash.slice(2, 18).toUpperCase());
     layout.addField("File count", String(data.files.length));
-    layout.addField("Manifest format", `ProofLock case manifest v${data.version}`);
-    layout.addField("Bundle format", "ProofLock bundle v1 · SHA-256");
+    layout.addField("Manifest format", `PROOFLOCK case manifest v${data.version}`);
+    layout.addField("Bundle format", "PROOFLOCK bundle v1 · SHA-256");
     layout.addField("Combined case fingerprint", data.bundleHash);
     layout.addField("Transaction hash", data.transactionHash);
     layout.addField("Registered by wallet", data.walletAddress);
@@ -1176,7 +1277,7 @@ async function generateCertificate() {
         pdf.setTextColor(125, 111, 151);
         pdf.setFont("helvetica", "normal");
         pdf.setFontSize(7);
-        pdf.text(`ProofLock contract: ${CONTRACT_ADDRESS}`, 18, 289);
+        pdf.text(`PROOFLOCK contract: ${CONTRACT_ADDRESS}`, 18, 289);
         pdf.text(`Page ${page} of ${pageCount}`, 192, 289, { align: "right" });
     }
 
@@ -1241,6 +1342,48 @@ const legacySingleHash = !params.has("bundle") && params.has("hash");
 if ($("qrRecordCard") && expectedBundle) {
     $("qrRecordCard").hidden = false;
     $("expectedHash").textContent = expectedBundle;
+}
+// A QR scan performs a wallet-free, read-only lookup immediately. This confirms
+// only whether the fingerprint exists on chain; evidence integrity still requires
+// uploading the evidence and comparing its hashes below.
+if ($("qrRecordCard") && expectedBundle) {
+    if (!/^0x[\da-f]{64}$/i.test(expectedBundle)) {
+        setStatus("error", "Invalid bundle fingerprint", "The verification link does not contain a valid SHA-256 fingerprint.");
+    } else {
+        setStatus("pending", "Checking Sepolia", "Looking up this fingerprint on the PROOFLOCK contract.");
+        readContract().verify(expectedBundle).then(record => {
+            if (record[0]) {
+                const recordedAt = new Date(Number(record[2]) * 1000).toLocaleString();
+                setStatus("success", "Blockchain record found", "This fingerprint is recorded on Sepolia. This confirms record existence only; verify the evidence files below to check integrity. It does not establish authorship, ownership, or truthfulness.",
+                    `Bundle fingerprint: ${expectedBundle}\nRecorded by: ${record[1]}\nTimestamp: ${recordedAt}`);
+            } else {
+                setStatus("no-match", "No blockchain record", "This fingerprint was not found on the PROOFLOCK Sepolia contract. This result does not determine the evidence's authenticity.");
+            }
+        }).catch(error => {
+            console.error(error);
+            setStatus("error", "Blockchain lookup unavailable", "Could not read the Sepolia record. Check the network connection and try again.");
+        });
+    }
+}
+const linkedCaseId = params.get("caseId");
+if (linkedCaseId && /^\d+$/.test(linkedCaseId) && expectedBundle) {
+    fetch(`/api/cases/${encodeURIComponent(linkedCaseId)}`, { credentials: "same-origin" })
+        .then(async response => {
+            const body = await response.json();
+            if (!response.ok) throw new Error(body.error || "Could not load the saved case.");
+            const record = body.case;
+            if (record.bundle_fingerprint.toLowerCase() !== expectedBundle.toLowerCase()) {
+                throw new Error("The saved case does not match the verification link.");
+            }
+            manifest = {
+                format: "prooflock-case", version: 2, caseReference: record.case_reference,
+                bundleHash: record.bundle_fingerprint,
+                algorithm: { id: "sha256-json-sorted-hashes-v1", hash: "SHA-256", serialization: BUNDLE_SERIALIZATION },
+                files: record.files.map(file => ({ fileName: file.expected_filename, fileSize: file.file_size, fileHash: file.expected_sha256 }))
+            };
+            if (manifestInput) setStatus("pending", "Case loaded", "Select the evidence files to verify this saved case.");
+        })
+        .catch(error => setStatus("error", "Saved case unavailable", error.message));
 }
 const manifestInput = $("manifestFile");
 if (manifestInput) manifestInput.addEventListener("change", async () => {
@@ -1342,7 +1485,7 @@ function generateVerifierReport() {
     pdf.setTextColor(255, 255, 255);
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(19);
-    pdf.text("PROOFLOCK TATVA", 12, 15);
+    pdf.text("PROOFLOCK", 12, 15);
     pdf.setFontSize(12);
     pdf.text("VERIFIER REPORT", 12, 27);
     pdf.setTextColor(48, 42, 59);
@@ -1561,6 +1704,12 @@ async function verifyCase() {
             transactionHash: manifestAtStart?.transactionHash || "",
             rows: createReportRows(expected.files || [], uploaded)
         };
+        if (linkedCaseId && /^\d+$/.test(linkedCaseId)) {
+            saveRemoteVerification(linkedCaseId, completedVerification).catch(() => {
+                const details = $("resultDetails");
+                if (details) details.textContent += "\n\nThis verification result could not be saved to account history.";
+            });
+        }
         if (reportButton) reportButton.hidden = false;
         setStatus(kind, title, summary, resultDetails);
     } catch (error) {
@@ -1582,6 +1731,8 @@ async function verifyCase() {
 if ($("verifyButton")) {
     $("verifyButton").addEventListener("click", verifyCase);
 }
+
+if ($("caseHistoryList")) retryPendingRemoteCase();
 
 if (fileInput && $("verifyButton")) {
     fileInput.addEventListener("change", () => {

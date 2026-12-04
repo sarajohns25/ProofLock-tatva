@@ -220,6 +220,45 @@ select {
     text-decoration: none;
 }
 
+/* Authenticated Case History screens */
+.account-shell {
+    width: min(720px, calc(100% - 32px));
+    min-height: calc(100vh - 150px);
+    margin: 48px auto 56px;
+}
+
+.history-shell { width: min(1040px, calc(100% - 32px)); }
+.account-panel { padding: clamp(22px, 5vw, 42px); }
+.account-panel h1 { margin: 10px 0; color: var(--text); font-size: clamp(1.5rem, 4vw, 2.15rem); }
+.account-intro { max-width: 65ch; color: var(--muted); line-height: 1.7; }
+.account-tabs, .history-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.account-tabs { margin: 22px 0; }
+.account-tabs [aria-selected="true"] { border-color: var(--lavender); color: var(--text); }
+.account-form { display: grid; gap: 16px; max-width: 520px; margin-top: 20px; }
+.account-form label { display: grid; gap: 7px; color: var(--text); font-size: .9rem; }
+.account-form input { min-height: 42px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-dark); color: var(--text); font: inherit; }
+.account-form small, .account-message { color: var(--muted); line-height: 1.6; }
+.account-message:empty { display: none; }
+.account-topbar { padding: 16px max(20px, calc((100vw - 1120px) / 2)); }
+.brand-name { color: var(--text); font-size: 1.2rem; font-weight: 800; letter-spacing: .12em; }
+.history-nav { justify-content: flex-end; color: var(--muted); font-size: .85rem; }
+.history-nav button { background: transparent; border: 0; cursor: pointer; }
+.history-card h2 { margin: 0 0 12px; color: var(--lavender); font-size: 1.1rem; overflow-wrap: anywhere; }
+.history-card-actions .btn { text-decoration: none; }
+.history-file-entry { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; }
+.import-file-label { cursor: pointer; }
+#historyImportFile { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#historyImportFile:focus + #importHistoryFileButton { outline: 2px solid var(--lavender); outline-offset: 2px; }
+.imported-verification-data { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--subtle); font-size: .78rem; }
+#remoteCaseDetail > h2, #remoteCaseDetail > h3 { margin: 22px 0 10px; color: var(--lavender); }
+#remoteCaseDetail code { overflow-wrap: anywhere; color: var(--subtle); }
+
+@media (max-width: 640px) {
+    .account-topbar { align-items: flex-start; gap: 14px; }
+    .history-nav { gap: 7px; font-size: .75rem; }
+    .account-shell { margin-top: 26px; }
+}
+
 .danger-text {
     color: var(--red) !important;
 }
