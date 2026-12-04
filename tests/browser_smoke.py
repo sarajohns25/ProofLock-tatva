@@ -200,6 +200,21 @@ class CaseBundleBrowserTests(unittest.TestCase):
             time.sleep(0.1)
         self.fail(f"Timed out waiting for browser condition: {expression}")
 
+    def test_primary_navigation_uses_page_relative_links_and_account_assets(self):
+        self.open_page("index.html", "document.readyState === 'complete' && Boolean(document.querySelector('nav a[href^=\"account.html\"]'))")
+        result = self.devtools.evaluate("""(() => {
+            const links = [...document.querySelectorAll('nav a')].map(link => link.getAttribute('href'));
+            return { links, account: new URL(links.find(link => link.startsWith('account.html')), location.href).pathname };
+        })()""")
+        self.assertIn("account.html?mode=login&next=%2Fcase-history", result["links"])
+        self.assertTrue(result["account"].endswith("/account.html"))
+        self.open_page("account.html", "document.readyState === 'complete' && document.querySelector('#loginForm')")
+        self.assertTrue(self.devtools.evaluate("document.querySelector('link[href=\"style.css\"]')?.sheet !== null"))
+        self.assertTrue(self.devtools.evaluate("document.querySelector('script[src=\"account.js\"]') !== null"))
+        account_links = self.devtools.evaluate("[...document.querySelectorAll('nav a')].map(link => link.getAttribute('href'))")
+        for page in ("index.html", "verify.html", "case-history.html", "account.html?mode=login"):
+            self.assertIn(page, account_links)
+
     def add_files(self, selector, file_specs, event="change"):
         specs = json.dumps(file_specs)
         return self.devtools.evaluate(

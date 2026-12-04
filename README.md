@@ -1,258 +1,214 @@
-# PROOFLOCK – Enhanced Version
-
+# PROOFLOCK
 ### Blockchain-Based Digital Evidence Integrity and Verification Platform
----
 
-PROOFLOCK is a project I developed to address a problem with digital evidence: how can we check whether a file has been changed after it was originally registered?
+**If someone says your digital evidence has been changed, how can you check?**
 
-The idea is to use SHA-256 hashing and blockchain technology to create a record of digital evidence that can be independently verified later.
+PROOFLOCK is a project I developed to explore how cryptographic hashing and blockchain technology can help preserve the integrity of digital evidence.
 
-The original version of PROOFLOCK supported registering and verifying individual files. In this enhanced version, I have extended it to support multiple files in one case, generate detailed PDF certificates and verification reports, add optional evidence context, and provide an English and Hindi interface.
+The idea is simple: generate a unique SHA-256 fingerprint for digital evidence, record that fingerprint on the Ethereum Sepolia blockchain, and allow it to be independently checked later.
 
-The application runs in the browser, and the original evidence files are not uploaded to a central server or stored on the blockchain.
-
-**Live Application:** [https://sarajohns25.github.io/Prooflock-tatva/](https://sarajohns25.github.io/Prooflock-tatva/)
-
-**GitHub Repository:** [https://github.com/sarajohns25/Prooflock-tatva](https://github.com/sarajohns25/Prooflock-tatva)
+I started with individual file registration and verification. In this enhanced version, I extended the application to handle multiple files as one case and added PDF certificates, verification reports, evidence context, multilingual support and case management.
 
 ---
 
-## 1. About the Project
+## Project Links
 
-Digital evidence is commonly used in cybercrime investigations, online disputes, digital communications and incident reporting.
+- **Live Application (GitHub Pages):** https://sarajohns25.github.io/ProofLock-tatva/
+- **GitHub Repository:** https://github.com/sarajohns25/Prooflock-tatva
+- **Demo Video:** 
 
-One problem with digital evidence is that files can be modified after they are collected. Even a small change to a file can affect its integrity, and it may not always be obvious just by looking at it.
+---
 
-I wanted to build a system that could help users register digital evidence and check later whether the files still contain the same data.
+## 1. The Problem
 
-PROOFLOCK uses cryptographic hashing to generate fingerprints for files and the Ethereum Sepolia blockchain to register those fingerprints.
+Digital evidence such as screenshots, chat exports, images and documents is commonly used in cybercrime investigations and online disputes.
 
-The enhanced version takes this further by allowing multiple related files to be handled as one case instead of registering every file separately.
+However, these files can be modified after they are collected. Even a small change can affect the integrity of a file, and it may not be obvious just by looking at it.
 
-## 2. What Has Been Improved?
+I wanted to build a system that makes it possible to check whether a digital file is still the same as the version that was originally registered.
 
-The original PROOFLOCK implementation focused on single-file hashing, blockchain registration and verification.
+## 2. The Solution
 
-While working on the enhanced version, I identified areas where the workflow could be made more useful, especially when dealing with multiple evidence files.
+PROOFLOCK combines **SHA-256 hashing** and **blockchain technology** to create a way of registering and verifying digital evidence.
 
-The following improvements were made:
+Instead of uploading the original evidence to the blockchain, the application generates a cryptographic fingerprint and records only the combined case fingerprint.
 
-| Feature                | What was added                                                                         |
-| ---------------------- | -------------------------------------------------------------------------------------- |
-| Case Bundle            | Multiple evidence files can now be registered and verified together.                   |
-| Verifier Report        | A downloadable PDF report records the result of an evidence verification.              |
-| Evidence Context       | Users can add an optional context note, platform and incident date to the certificate. |
-| Multilingual Interface | The application now supports English and Hindi.                                        |
-| Case History           | Previously registered cases can be viewed and exported from the browser.               |
+This allows the evidence to be checked later without storing the original files on-chain.
 
-These changes extend the original workflow while retaining the existing PROOFLOCK smart contract.
+## 3. Key Features
 
-## 3. Features
+### 3.1 Case Bundles
 
-### 3.1 Case Bundle – Multiple Files, One Case
+Multiple evidence files can be grouped and registered as one case.
 
-One of the main changes is the ability to register multiple evidence files as a single case.
-
-Instead of hashing and registering each file separately, PROOFLOCK now generates an individual SHA-256 hash for every selected file and combines those hashes to create one case bundle fingerprint.
-
-Users can:
-
-- Select multiple files at once.
-- Add more files through repeated selection or drag-and-drop.
-- Remove individual files.
-- View the individual SHA-256 hashes.
-- Generate one combined case fingerprint.
+- Select multiple files or add files through drag-and-drop.
+- Remove individual files before registration.
+- Generate individual SHA-256 hashes.
+- Create one combined case bundle fingerprint.
+- Generate a unique case reference.
 - Preserve duplicate file hashes.
-- Generate a case reference.
 
-The bundle fingerprint is generated using a deterministic, versioned format. This means the same collection of file hashes produces the same bundle fingerprint, regardless of selection order.
+The bundle fingerprint uses a deterministic, versioned format, so the same collection of file hashes produces the same fingerprint regardless of selection order.
 
 ### 3.2 Blockchain Registration
 
-Once the case bundle is generated, the user can register its fingerprint on the Ethereum Sepolia blockchain.
-
-The application uses MetaMask to connect to the wallet and approve the transaction.
+Once the case fingerprint is generated, users can register it on the Ethereum Sepolia blockchain.
 
 The registration process includes:
 
 - MetaMask wallet connection.
 - Sepolia network validation.
 - Duplicate registration checks.
-- Blockchain transaction confirmation.
-- Transaction hash generation.
-- Wallet address identification.
+- Transaction approval and confirmation.
+- Transaction hash and wallet address details.
 - Blockchain-based fingerprint verification.
 
-The existing PROOFLOCK smart contract is reused for this functionality.
-
-Only the combined case fingerprint is submitted to the contract. The actual evidence files and their contents are never stored on-chain.
+Only the combined case fingerprint is submitted to the smart contract. Original evidence files are not stored on the blockchain.
 
 ### 3.3 PDF Case Certificate
 
 After a successful registration, PROOFLOCK generates a downloadable PDF Case Certificate.
 
-I added this so that users have a document containing the important details of their registered case.
+It includes:
 
-The certificate includes:
-
-- Case reference.
-- Number of evidence files.
+- Case reference and evidence file count.
 - Individual filenames and SHA-256 hashes.
 - Combined case fingerprint.
-- Transaction hash.
-- Wallet address.
+- Transaction hash and wallet address.
 - Blockchain confirmation timestamp.
-- QR code linking to the verification page.
+- QR code for accessing the verification page.
 - Evidence integrity disclaimer.
 
-The certificate also supports multiple pages so that cases with several evidence files can be listed without cutting off the information.
+The certificate supports multiple pages so that details from larger evidence collections are not cut off.
 
 ### 3.4 JSON Case Manifest
 
-Along with the certificate, PROOFLOCK generates a JSON case manifest.
+PROOFLOCK also generates a JSON case manifest containing the information needed for multi-file verification.
 
-This file is important for multi-file verification because the blockchain stores only the combined bundle fingerprint, not the individual file list.
-
-The manifest contains:
+It includes:
 
 - Manifest version.
 - Case reference.
 - Bundle fingerprint.
 - Hashing algorithm information.
-- Evidence filenames.
-- File sizes.
+- Evidence filenames and file sizes.
 - Individual SHA-256 hashes.
 
-When someone wants to verify a case, they can scan the certificate QR code to open the verification page and import the companion JSON manifest.
-
-The manifest provides the expected file information needed for detailed comparison.
+The manifest is important because the blockchain stores the combined fingerprint, not the complete list of evidence files.
 
 ### 3.5 Independent Evidence Verification
 
-I wanted verification to be possible without requiring the verifier to connect a cryptocurrency wallet.
-
-For this reason, the verification page uses read-only blockchain interaction.
+Verification is designed to work without requiring the verifier to connect a cryptocurrency wallet.
 
 The verifier can:
 
-1. Open the verification page using the certificate QR code or application.
+1. Open the verification page.
 2. Import the JSON case manifest.
-3. Upload the evidence files they want to check.
+3. Upload the evidence files to be checked.
 4. Generate SHA-256 hashes for the uploaded files.
-5. Compare them against the expected hashes in the manifest.
+5. Compare the actual hashes with the expected hashes.
 6. Reconstruct the case bundle fingerprint.
 7. Check the expected fingerprint against the blockchain.
-8. View the final verification result.
+8. View the verification result.
 
-Each file receives one of the following statuses:
+Each file can receive one of these statuses:
 
-| Status     | Meaning                                                |
-| ---------- | ------------------------------------------------------ |
-| MATCH      | The uploaded file has the expected hash.               |
-| MODIFIED   | The uploaded file does not match its expected hash.    |
-| MISSING    | An expected file was not uploaded.                     |
+| Status | Meaning |
+|---|---|
+| MATCH | The uploaded file has the expected hash. |
+| MODIFIED | The uploaded file does not match its expected hash. |
+| MISSING | An expected file was not uploaded. |
 | UNEXPECTED | An uploaded file does not belong to the expected case. |
 
-The overall verification result can be:
+The overall result can be:
 
-| Result        | Meaning                                                                                                                                 |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| FULL MATCH    | All expected files match, there are no unexpected files, the reconstructed bundle matches and the expected fingerprint exists on-chain. |
-| PARTIAL MATCH | Some evidence matches, but the complete expected collection has not been established.                                                   |
-| NO MATCH      | The uploaded evidence fails the required integrity checks.                                                                              |
+| Result | Meaning |
+|---|---|
+| FULL MATCH | All expected files match and the reconstructed fingerprint is verified on-chain. |
+| PARTIAL MATCH | Some evidence matches, but the complete expected collection has not been established. |
+| NO MATCH | The evidence fails the required integrity checks. |
 
 ### 3.6 PDF Verifier Report
 
-Another addition is the downloadable PDF Verifier Report.
+After verification, users can download a PDF Verifier Report.
 
-A verification result is useful, but I also wanted users to have a document they could save and refer to later.
-
-After verification, users can download a report containing:
+The report records:
 
 - Unique report reference.
 - Case reference.
 - Verification date and time.
-- SHA-256 hashing algorithm.
 - Bundle fingerprint.
 - Overall verification result.
 - Individual file statuses.
-- Expected and actual filenames.
-- Expected and actual hashes.
+- Expected and actual filenames and hashes.
 - Blockchain verification information.
-- Transaction hash, when available.
-- Sepolia Etherscan link, when available.
+- Transaction hash and Sepolia Etherscan link, when available.
 - Evidence integrity disclaimer.
 
-The report supports all three outcomes: FULL MATCH, PARTIAL MATCH and NO MATCH.
+Reports can be generated for FULL MATCH, PARTIAL MATCH and NO MATCH results.
 
-This is useful because a report should document unsuccessful verification attempts too, rather than only producing documents when everything matches.
+### 3.7 Evidence Context
 
-### 3.7 Evidence Context Details
+I added optional context fields because evidence files are not always self-explanatory.
 
-Not every evidence file is self-explanatory. Sometimes a short description of where it came from or what incident it relates to is useful.
-
-To support this, I added three optional fields:
+Users can provide:
 
 - Context Note.
 - Platform.
 - Incident Date.
 
-Users can mention the context of the evidence, select a platform such as WhatsApp, Instagram, Facebook, Telegram or Email, and specify the incident date. A custom platform can also be entered.
+Platforms can include WhatsApp, Instagram, Facebook, Telegram, Email or a custom entry.
 
-These details appear in an **EVIDENCE CONTEXT** section of the PDF Case Certificate.
+These details appear in the Evidence Context section of the PDF Case Certificate.
 
-An important part of this implementation is that context information is kept separate from the cryptographic data.
+Context information is kept separate from the cryptographic data. It does not change file hashes or the bundle fingerprint, and it is not included in the JSON manifest or blockchain transaction.
 
-It does not:
+### 3.8 English and Hindi Support
 
-- Change individual file hashes.
-- Change the bundle fingerprint.
-- Become part of the JSON manifest.
-- Get passed to the smart contract.
-- Get stored on the blockchain.
-
-The context is included for documentation purposes only.
-
-### 3.8 English and Hindi Interface
-
-The application now supports two languages:
+The application supports:
 
 - English (default).
 - Hindi (हिन्दी).
 
-A language selector is available on both the sealing and verification pages.
+Users can switch languages on the sealing and verification pages without losing their selected files, imported manifest or current verification result.
 
-When users switch languages, the interface updates without clearing their selected files, imported manifest, generated fingerprint or verification result.
-
-Technical information such as filenames, hashes, transaction hashes and wallet addresses remains unchanged.
-
-PDF certificates and verifier reports are kept in English.
+Technical information such as filenames, hashes, transaction hashes and wallet addresses remains unchanged. PDF certificates and verifier reports are generated in English.
 
 ### 3.9 Case History
 
-The final addition is a Case History section.
+I extended Case History to support both browser-based records and authenticated account-based storage.
 
-I wanted users to be able to revisit previously registered cases without having to search manually for their certificates and transaction details.
+**Local Records**
 
-After a successful blockchain transaction is confirmed, PROOFLOCK saves a case record in the browser's local storage.
+After a successful blockchain transaction, case details are saved in the browser's local storage.
 
-Users can:
+Users can view previous cases, inspect file details, copy fingerprints, open Sepolia transaction links, delete individual entries and export their history as JSON.
 
-- View previously registered cases.
-- View individual file details.
-- Copy case fingerprints.
-- Open valid Sepolia Etherscan transaction links.
-- Delete individual history entries.
-- Clear all history after confirmation.
-- Export case history as a JSON file.
+These records are specific to the browser and device where they were created.
 
-The history contains case metadata, filenames and hashes, but does not store the original evidence files or Evidence Context information.
+**Private Case History**
 
-Since the history is stored in the browser, it is specific to that browser and device. Users can export the JSON file to keep a backup.
+The enhanced version also includes an optional Flask and MySQL-based account system.
+
+Users can register, sign in and access their own private case records.
+
+The system supports:
+
+- User registration and authentication.
+- Owner-specific case records.
+- Private context note storage using AES-GCM encryption.
+- Verification history.
+- Importing existing browser history.
+- Importing previously exported JSON case history.
+- Duplicate and validation checks during import.
+
+Importing existing records does not create a new blockchain transaction or reseal the evidence. It transfers eligible case records into the authenticated account system.
+
+The browser-based Local Records and account-based Private Case History are separate storage systems.
+
+---
 
 ## 4. How the System Works
-
-The overall workflow can be divided into two parts: registering evidence and verifying it.
 
 ### Evidence Registration
 
@@ -284,7 +240,7 @@ The overall workflow can be divided into two parts: registering evidence and ver
           |
           v
        Save Case Details
-       in Browser History
+       in Local Records
 ```
 
 ### Evidence Verification
@@ -318,65 +274,98 @@ The overall workflow can be divided into two parts: registering evidence and ver
        Download Verifier Report
 ```
 
+### Private Case History
+
+```text
+       Register / Sign In
+                |
+                v
+       Open Private Case History
+                |
+                v
+       Import Existing Records
+                |
+                v
+       Validate Case Information
+                |
+                v
+       Save to MySQL Database
+                |
+                v
+       Access Personal Case Records
+```
+
+---
+
 ## 5. Technology Stack
 
-| Technology       | How it is used                             |
-| ---------------- | ------------------------------------------ |
-| HTML5            | Application structure                      |
-| CSS3             | Interface design and styling               |
-| JavaScript       | Main application logic                     |
-| Web Crypto API   | SHA-256 hashing                            |
-| Solidity         | Smart contract                             |
-| Ethereum Sepolia | Blockchain network                         |
-| Ethers.js 6      | Smart contract interaction                 |
-| MetaMask         | Wallet connection and transaction approval |
-| jsPDF            | PDF certificate and report generation      |
-| QRCode.js        | QR code generation                         |
-| LocalStorage     | Browser-based case history                 |
-| GitHub           | Version control                            |
-| GitHub Pages     | Application hosting                        |
+| Technology | Purpose |
+|---|---|
+| HTML5 | Application structure |
+| CSS3 | Interface design and styling |
+| JavaScript | Frontend functionality |
+| Web Crypto API | SHA-256 hashing |
+| Solidity | Smart contract |
+| Ethereum Sepolia | Blockchain test network |
+| Ethers.js 6 | Blockchain interaction |
+| MetaMask | Wallet connection and transaction approval |
+| jsPDF | PDF certificate and report generation |
+| QRCode.js | QR code generation |
+| LocalStorage | Browser-based case history |
+| Python / Flask | Backend and API |
+| MySQL 8.0 | Authenticated case storage |
+| AES-GCM | Encryption of private context notes |
+| GitHub | Version control and source code hosting |
+| GitHub Pages | Static frontend hosting |
+
+---
 
 ## 6. Smart Contract Details
 
-PROOFLOCK uses the existing smart contract deployed on Ethereum Sepolia.
+PROOFLOCK uses the existing smart contract deployed on the Ethereum Sepolia test network.
 
-**Network:** Ethereum Sepolia
+- **Network:** Ethereum Sepolia
+- **Chain ID:** 11155111
+- **Contract Address:**
 
-**Chain ID:** 11155111
-
-**Contract Address:**
-
-`0xb1d599e8f01920d3181Cf71D2fDA0762E0d79dfc`
+```text
+0xb1d599e8f01920d3181Cf71D2fDA0762E0d79dfc
+```
 
 The contract supports two main functions:
 
 - `seal(bytes32 fileHash)` – registers the case bundle fingerprint.
 - `verify(bytes32 fileHash)` – checks whether the fingerprint has been registered.
 
-The enhanced version continues to use the existing contract rather than deploying a new one.
+The enhanced version continues to use the existing contract instead of deploying a new one.
 
-The contract stores fingerprint registration information, not the original evidence files or their contextual details.
+Only fingerprint registration information is stored on-chain. Original evidence files and private context details are not stored in the contract.
 
-## 7. Privacy Considerations
+---
 
-Privacy was an important consideration while extending the application.
+## 7. Privacy and Security
 
-**Evidence processing:** Files are read and hashed in the browser. The application does not upload original evidence files to a central server as part of the hashing and verification workflow.
+Privacy was an important consideration while developing PROOFLOCK.
 
-**Blockchain:** Only the combined case fingerprint is submitted to the smart contract. Blockchain data is publicly accessible, so it should not be treated as confidential.
+- **Evidence processing:** Original evidence files are read and hashed in the browser. They are not uploaded to a central server as part of the hashing and verification workflow.
+- **Blockchain:** Only the combined case fingerprint is submitted to the smart contract.
+- **Public records:** Blockchain transactions, wallet addresses and registered fingerprints are publicly accessible.
+- **Evidence context:** Context information is kept separate from the cryptographic fingerprint and blockchain transaction.
+- **Private Case History:** Account-based records are owner-scoped. Private context notes are encrypted using AES-GCM.
+- **Authentication:** The backend uses server-side sessions and CSRF protection.
+- **Verification:** A verifier can check evidence using read-only blockchain access without connecting a wallet.
 
-**Evidence context:** Context notes, platform details and incident dates are displayed on the certificate but are excluded from the JSON manifest and blockchain transaction.
+The original evidence files are not stored as part of the authenticated Case History import. The backend stores case information and related metadata.
 
-**Case history:** Browser storage contains case metadata only. Original evidence file contents and context information are not saved.
-
-**Verification:** A verifier can check the evidence without connecting a wallet. Only read-only blockchain access is required.
+---
 
 ## 8. Running the Project Locally
 
 ### Requirements
 
 - Python 3.11 or newer.
-- MySQL 8.0 for authenticated Case History.
+- MySQL 8.0.
+- Visual Studio Code or another code editor.
 - A modern web browser.
 - MetaMask browser extension.
 - Ethereum Sepolia network configuration.
@@ -394,18 +383,30 @@ Move into the project directory:
 cd Prooflock-tatva
 ```
 
+### Configure the Backend
+
+1. Create and activate a Python virtual environment.
+2. Install the dependencies from `requirements.txt`.
+3. Configure the project-root `.env` file.
+4. Create and configure the MySQL database.
+5. Apply the database schema and required migrations.
+6. Follow the instructions in `CASE_HISTORY_SETUP.md` for the complete database and backend setup.
+
 ### Start the Application
 
-1. Configure the project-root `.env` and database as described in [CASE_HISTORY_SETUP.md](CASE_HISTORY_SETUP.md).
-2. Create and activate a virtual environment, then install `requirements.txt`.
-3. Stop VS Code Live Server so Flask can use the original `127.0.0.1:5500` origin.
-4. From the project root, run:
+Stop VS Code Live Server before starting Flask. The application should use the same local origin to retain access to existing browser Local Records.
+
+Run:
 
 ```powershell
 flask --app server run --host 127.0.0.1 --port 5500
 ```
 
-5. Open `http://127.0.0.1:5500/`. Flask serves the frontend and authenticated API together. Keep this exact origin and browser profile to retain access to the original Local Records.
+Open the application at:
+
+```text
+http://127.0.0.1:5500/
+```
 
 The verification page can also be opened directly:
 
@@ -413,19 +414,21 @@ The verification page can also be opened directly:
 http://127.0.0.1:5500/verify.html
 ```
 
-Open the verification page at `http://127.0.0.1:5500/verify.html`.
+Keep the same browser profile and exact local address when accessing existing Local Records.
 
 ### MetaMask Setup
 
-For registering evidence:
+For blockchain registration:
 
 1. Install MetaMask.
 2. Configure the Ethereum Sepolia test network.
 3. Obtain Sepolia test ETH.
-4. Connect your wallet through the application.
+4. Connect your wallet through PROOFLOCK.
 5. Approve the registration transaction.
 
-A wallet is needed for registering a case, but not for verifying one.
+A wallet is required for registering a case, but not for verification.
+
+---
 
 ## 9. Project Structure
 
@@ -436,84 +439,127 @@ Prooflock-tatva/
 ├── verify.html
 ├── app.js
 ├── style.css
-├── README.md
 │
-└── tests/
-    ├── test_phase1_case_bundle.py
-    ├── test_phase4_i18n.py
-    ├── browser_smoke.py
-    └── [Other phase test files]
+├── server.py
+├── schema.sql
+├── requirements.txt
+├── .env.example
+├── .gitignore
+│
+├── account.html
+├── account.js
+├── case-history.html
+├── case-history.js
+│
+├── migrations/
+│   ├── 002_import_original_history.sql
+│   └── apply_002_import_original_history.py
+│
+├── tests/
+│   ├── browser_smoke.py
+│   └── [Other automated test files]
+│
+├── CASE_HISTORY_SETUP.md
+└── README.md
 ```
 
-The `tests` directory contains automated checks for the different development phases and browser functionality.
+The project includes the frontend, Flask backend, database schema, migrations, account and Case History pages, setup documentation and automated tests.
 
-## 10. Testing
+---
 
-I used automated tests and browser-based checks throughout development instead of relying only on manually testing the application at the end.
+## 10. Testing and Validation
 
-The tests cover:
+I used automated tests and browser-based checks throughout development to make sure that new features did not break the existing workflow.
 
-- Individual file hashing.
-- Deterministic bundle fingerprint generation.
+The main areas tested include:
+
+- SHA-256 fingerprint generation.
+- Deterministic case bundle generation.
 - Multiple-file selection and removal.
 - JSON manifest validation.
 - Duplicate file handling.
-- Evidence verification.
-- Modified, missing and unexpected file detection.
-- Blockchain interaction handling.
-- PDF certificate generation logic.
+- Original and modified evidence verification.
+- Missing and unexpected file detection.
+- Blockchain interaction and network validation.
+- PDF certificate generation.
+- QR code generation.
 - Verifier Report generation.
 - Evidence Context privacy.
 - English and Hindi language switching.
-- Case History storage and export.
-- Regression checks to make sure earlier features continue working after new changes.
+- Browser-based Case History.
+- Account registration and authentication.
+- Owner-specific case access.
+- Case history import and duplicate handling.
+- Database validation and error handling.
 
-The browser tests use real browser functionality where possible. External PDF libraries and blockchain interactions are mocked in tests where appropriate.
+The latest development test run reported:
 
-### Authenticated Case History backend
+- **86/86 Python tests passed.**
+- **22/22 browser smoke checks passed.**
 
-The existing browser Case History remains available. An optional Flask/MySQL Case History service adds accounts and owner-scoped remote records. To configure MySQL, set secrets, apply the schema, and run the service, follow [CASE_HISTORY_SETUP.md](CASE_HISTORY_SETUP.md). Static GitHub Pages hosting does not run the Python service; deploy the project behind HTTPS to enable accounts.
+Blockchain and external library interactions are mocked in automated tests where appropriate. These results represent development test coverage, not a guarantee that every external hosting or QR scanning workflow is currently available.
 
-The authenticated service does not send blockchain transactions. Existing successful seal data is saved after confirmation. Browser-local history can be imported explicitly; unavailable file sizes and context values are not inferred.
+---
 
 ## 11. Limitations
 
-PROOFLOCK focuses on checking digital evidence integrity. It is not a complete digital forensics or legal evidence management system.
+PROOFLOCK focuses on checking the integrity of digital evidence. It is not a complete digital forensics or legal evidence management system.
 
-There are a few important limitations to understand:
+Some important limitations are:
 
-- A matching fingerprint confirms that the file contents match the registered fingerprint. It does not prove that the original evidence was authentic.
+- A matching fingerprint confirms that a file matches the version previously registered. It does not prove that the original evidence was authentic.
 - Blockchain registration does not prove who created a file or whether its contents are truthful.
-- The platform does not independently establish ownership, authorship or chain of custody.
+- The platform does not independently establish ownership, authorship or a complete chain of custody.
 - Ethereum Sepolia is a test network, not Ethereum Mainnet.
-- Registering evidence requires a compatible wallet and Sepolia test ETH.
+- Registering evidence requires MetaMask and Sepolia test ETH.
 - Blockchain transactions and records are publicly accessible.
-- Browser-local Case History can be lost if browser storage is cleared; the optional authenticated history service stores account records in MySQL when deployed and configured.
-- Users should export their history if they need a separate backup.
+- Local Records are browser-specific and may be lost if browser storage is cleared.
+- Private Case History requires the Flask backend, MySQL database and correct server configuration.
+- GitHub Pages supports the static frontend only; it does not run the Flask/MySQL backend.
 - PROOFLOCK does not replace professional forensic examination or applicable legal procedures.
+
+A successful integrity check should be understood as evidence that the file has not changed since its fingerprint was registered, not proof that the file is genuine or legally admissible.
+
+---
 
 ## 12. Future Scope
 
-There is still room to extend the project further. Some possible improvements include:
+There is still room to improve PROOFLOCK further. Some possible additions include:
 
 - Support for additional blockchain networks.
 - More advanced evidence provenance mechanisms.
 - Improved case organisation and management.
-- Additional language support.
+- Additional regional languages.
 - Further digital forensic analysis capabilities.
 - Integration with professional investigation workflows.
 
-## 13. Conclusion
+---
 
-PROOFLOCK started as a project focused on registering and verifying individual digital files. While developing the enhanced version, I wanted to make the process more practical for cases involving multiple pieces of evidence.
+## 13. What I Learned
 
-The addition of Case Bundles, PDF certificates, Verifier Reports, Evidence Context, English and Hindi support, and Case History has extended the original workflow into a more complete evidence integrity platform.
+Working on PROOFLOCK helped me understand how concepts from cryptography, cybersecurity and blockchain can be applied to a practical problem.
 
-The main idea behind the project remains the same: make it easier to check whether digital evidence has changed after it was registered, using cryptographic hashing and blockchain verification.
+Some of the things I explored during development include:
 
+- How SHA-256 hashing helps detect file modifications.
+- How the Web Crypto API performs hashing directly in the browser.
+- How Solidity smart contracts interact with a web application.
+- How MetaMask handles wallet connections and transaction requests.
+- How read-only blockchain verification works.
+- How PDF certificates and QR codes can be integrated into an application.
+- How Flask APIs and MySQL can be used for account-based case management.
+- Why data privacy and evidence integrity need to be considered separately.
+
+It also helped me understand an important limitation: recording a fingerprint on a blockchain does not automatically prove that the original evidence is genuine. It provides a way to check whether a file matches the version that was recorded.
 
 ---
 
-**PROOFLOCK**
+## 14. Conclusion
 
-SECURE • SEAL • VERIFY
+PROOFLOCK started as a project focused on registering and verifying individual digital files. As I worked on it, I wanted to make the process more practical for situations involving multiple pieces of evidence.
+
+The enhanced version brings together Case Bundles, blockchain registration, PDF certificates, Verifier Reports, Evidence Context, multilingual support and Case History.
+
+The main idea behind the project remains the same: make it easier to check whether digital evidence has changed after it was registered, using cryptographic hashing and blockchain verification.
+
+**PROOFLOCK — SECURE. SEAL. VERIFY.**

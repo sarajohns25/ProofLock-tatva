@@ -41,8 +41,8 @@ class CaseHistoryUnauthenticatedTests(unittest.TestCase):
         for element_id in (b"caseHistory", b"exportHistoryButton", b"clearHistoryButton", b"historyEmpty", b"caseHistoryList"):
             self.assertIn(element_id, home.data)
         self.assertIn(b'href="index.html#caseHistory"', home.data)
-        self.assertIn(b'href="/account?mode=login&next=%2Fcase-history"', home.data)
-        self.assertIn(b'href="/case-history"', home.data)
+        self.assertIn(b'href="account.html?mode=login&next=%2Fcase-history"', home.data)
+        self.assertIn(b'href="case-history.html"', home.data)
         self.assertIn('os.environ.get("PORT", "5500")', Path(self.server.__file__).read_text(encoding="utf-8"))
         home.close()
         app_script = self.client.get("/app.js")
@@ -76,6 +76,37 @@ class CaseHistoryUnauthenticatedTests(unittest.TestCase):
         style.close()
         self.assertEqual(self.client.get("/server.py").status_code, 404)
         self.assertEqual(self.client.get("/.env.example").status_code, 404)
+
+    def test_repository_relative_account_navigation_and_static_host_notice(self):
+        with self.app.test_client() as authenticated:
+            with authenticated.session_transaction() as stored:
+                stored["user_id"] = 1
+                stored["username"] = "test"
+        for page in ("/", "/verify.html", "/account.html", "/case-history.html"):
+            response = authenticated.get(page)
+            self.assertEqual(response.status_code, 200, page)
+            self.assertIn(b'href="account.html', response.data, page)
+            response.close()
+        account_script = authenticated.get("/account.js")
+        self.assertEqual(account_script.status_code, 200)
+        self.assertIn(b"static GitHub Pages deployment", account_script.data)
+        self.assertIn(b"configured PROOFLOCK backend", account_script.data)
+        account_script.close()
+
+    def test_flask_account_page_serves_assets_and_keeps_api_working(self):
+        page = self.client.get("/account.html?mode=register")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b'href="style.css"', page.data)
+        self.assertIn(b'src="account.js"', page.data)
+        page.close()
+        style = self.client.get("/style.css")
+        self.assertEqual(style.status_code, 200)
+        style.close()
+        script = self.client.get("/account.js")
+        self.assertEqual(script.status_code, 200)
+        script.close()
+        csrf = self.client.get("/api/auth/csrf")
+        self.assertEqual(csrf.status_code, 200)
 
     def test_context_note_encryption_round_trip(self):
         plaintext = "private context test"

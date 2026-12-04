@@ -5,6 +5,14 @@ const params = new URLSearchParams(location.search);
 const nextPath = params.get("next") || "/case-history";
 const safeNext = nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/case-history";
 
+// GitHub Pages can serve this static page but cannot provide the Flask APIs or
+// MySQL-backed account service. Keep the local Flask workflow fully enabled.
+if (location.hostname.endsWith(".github.io")) {
+  $("accountMessage").textContent = "Account services are unavailable on this static GitHub Pages deployment. Registration, sign in, and private Case History require the configured PROOFLOCK backend.";
+  document.querySelectorAll("#loginForm input, #loginForm button, #registerForm input, #registerForm button, #loginTab, #registerTab")
+    .forEach(control => { control.disabled = true; });
+} else {
+
 async function refreshCsrf() {
   const response = await fetch("/api/auth/csrf", { credentials: "same-origin" });
   const value = await response.json();
@@ -51,3 +59,4 @@ $("registerForm").addEventListener("submit", event => {
 });
 showMode(params.get("mode") === "register" ? "register" : "login");
 refreshCsrf().catch(error => { $("accountMessage").textContent = error.message; });
+}

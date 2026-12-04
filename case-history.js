@@ -15,7 +15,7 @@ async function api(path, options = {}) {
   }
   const response = await fetch(path, { ...options, headers, credentials: "same-origin" });
   const body = await response.json();
-  if (response.status === 401) { location.assign("/account?mode=login&next=%2Fcase-history"); throw new Error("Sign in to view Case History."); }
+  if (response.status === 401) { location.assign("account.html?mode=login&next=%2Fcase-history"); throw new Error("Sign in to view Case History."); }
   if (!response.ok) throw new Error(body.error || "Could not load Case History.");
   return body;
 }
@@ -46,9 +46,9 @@ function showList(cases) {
     field(card, "Latest verification", record.latest_verification_result || "Not verified");
     field(card, "Last verification", record.last_verification_at ? new Date(record.last_verification_at).toLocaleString() : "—");
     const actions = document.createElement("div"); actions.className = "history-card-actions";
-    actions.append(action("View case", `/case-history?case=${encodeURIComponent(record.id)}`, "btn secondary"));
+    actions.append(action("View case", `case-history.html?case=${encodeURIComponent(record.id)}`, "btn secondary"));
     if (record.blockchain_network === "Ethereum Sepolia") {
-      actions.append(action("Verify case", `/verify.html?bundle=${encodeURIComponent(record.bundle_fingerprint)}&caseId=${encodeURIComponent(record.id)}`, "btn primary"));
+      actions.append(action("Verify case", `verify.html?bundle=${encodeURIComponent(record.bundle_fingerprint)}&caseId=${encodeURIComponent(record.id)}`, "btn primary"));
     }
     if (record.blockchain_network === "Ethereum Sepolia" && /^0x[\da-f]{64}$/i.test(record.blockchain_transaction_hash || "")) {
       const tx = action("View transaction", `https://sepolia.etherscan.io/tx/${encodeURIComponent(record.blockchain_transaction_hash)}`);
@@ -192,7 +192,7 @@ async function load() {
   try {
     await csrf();
     const me = await api("/api/auth/me");
-    if (!me.authenticated) { location.assign("/account?mode=login&next=%2Fcase-history"); return; }
+    if (!me.authenticated) { location.assign("account.html?mode=login&next=%2Fcase-history"); return; }
     $("signedInAs").textContent = `Signed in as ${me.username}`;
     await retryPendingSeal();
     const response = await api("/api/cases");
@@ -215,12 +215,18 @@ async function retryPendingSeal() {
     }
   } catch (error) { $("historyMessage").textContent = `A sealed case is still waiting to be saved: ${error.message}`; }
 }
-$("logoutButton").addEventListener("click", async () => {
-  const message = $("historyMessage");
-  try { await api("/api/auth/logout", { method: "POST" }); location.assign("/account?mode=login"); }
-  catch (error) { message.textContent = error.message; }
-});
-$("importLocalHistoryButton").addEventListener("click", importBrowserHistory);
-$("historyImportFile").addEventListener("change", () => { $("importHistoryFileButton").disabled = !$("historyImportFile").files?.length; });
-$("importHistoryFileButton").addEventListener("click", importHistoryFile);
-load();
+if (location.hostname.endsWith(".github.io")) {
+  $("historyMessage").textContent = "Private Case History requires the configured PROOFLOCK backend and is unavailable on this static GitHub Pages deployment.";
+  document.querySelectorAll("#logoutButton, #importLocalHistoryButton, #historyImportFile, #importHistoryFileButton")
+    .forEach(control => { control.disabled = true; });
+} else {
+  $("logoutButton").addEventListener("click", async () => {
+    const message = $("historyMessage");
+    try { await api("/api/auth/logout", { method: "POST" }); location.assign("account.html?mode=login"); }
+    catch (error) { message.textContent = error.message; }
+  });
+  $("importLocalHistoryButton").addEventListener("click", importBrowserHistory);
+  $("historyImportFile").addEventListener("change", () => { $("importHistoryFileButton").disabled = !$("historyImportFile").files?.length; });
+  $("importHistoryFileButton").addEventListener("click", importHistoryFile);
+  load();
+}
