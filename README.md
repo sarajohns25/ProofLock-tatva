@@ -15,7 +15,7 @@ I started with individual file registration and verification. In this enhanced v
 
 - **Live Application (GitHub Pages):** https://sarajohns25.github.io/ProofLock-tatva/
 - **GitHub Repository:** https://github.com/sarajohns25/Prooflock-tatva
-- **Demo Video:** 
+- **Demo Video:** https://drive.google.com/drive/folders/1qcO0n51zaE31-FoYpjrTUsF1hK2KQP6y?usp=drive_link
 
 ---
 

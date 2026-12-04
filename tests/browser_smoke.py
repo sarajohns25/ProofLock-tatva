@@ -215,6 +215,31 @@ class CaseBundleBrowserTests(unittest.TestCase):
         for page in ("index.html", "verify.html", "case-history.html", "account.html?mode=login"):
             self.assertIn(page, account_links)
 
+    def test_qr_bundle_query_triggers_read_only_sepolia_lookup(self):
+        fingerprint = "0x8fb62805ed94bb8949f3735515bc11b3949e314e83109df7b0f798d4da8b1f92"
+        self.devtools.call("Network.enable")
+        self.devtools.call("Network.setBlockedURLs", {"urls": ["https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"]})
+        self.devtools.call("Page.addScriptToEvaluateOnNewDocument", {"source": """
+            window.ethers = {
+              JsonRpcProvider: class { constructor(url) { window.__readRpc = url; } },
+              Contract: class {
+                constructor(address) { window.__readContract = address; }
+                verify(hash) { window.__readFingerprint = hash; return Promise.resolve([true, '0x' + '1'.repeat(40), 1700000000n]); }
+              }
+            };
+        """})
+        try:
+            uri = (ROOT / "verify.html").resolve().as_uri() + "?bundle=" + fingerprint
+            self.devtools.call("Page.navigate", {"url": uri})
+            self.wait_for("document.readyState === 'complete' && $('resultTitle').textContent === 'Blockchain record found'")
+            result = self.devtools.evaluate("({fingerprint: __readFingerprint, contract: __readContract, rpc: __readRpc, shown: $('expectedHash').textContent})")
+            self.assertEqual(result["fingerprint"], fingerprint)
+            self.assertEqual(result["shown"], fingerprint)
+            self.assertEqual(result["contract"], "0xb1d599e8f01920d3181Cf71D2fDA0762E0d79dfc")
+            self.assertEqual(result["rpc"], "https://ethereum-sepolia-rpc.publicnode.com")
+        finally:
+            self.devtools.call("Network.setBlockedURLs", {"urls": []})
+
     def add_files(self, selector, file_specs, event="change"):
         specs = json.dumps(file_specs)
         return self.devtools.evaluate(
@@ -773,7 +798,10 @@ class CaseBundleBrowserTests(unittest.TestCase):
             })()"""
         )
         self.assertTrue(result["savedName"].startswith("ProofLock_Case_"))
-        self.assertTrue(result["qrText"].endswith("/verify.html?bundle=" + result["record"]["bundleHash"]))
+        self.assertEqual(
+            result["qrText"],
+            "https://sarajohns25.github.io/ProofLock-tatva/verify.html?bundle=" + result["record"]["bundleHash"],
+        )
         self.assertGreater(result["pageCount"], 1)
 
     def test_evidence_context_certificate_and_privacy(self):

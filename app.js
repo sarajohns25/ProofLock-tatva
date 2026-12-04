@@ -6,9 +6,9 @@ const CONTRACT_ABI = [
 ];
 const SEPOLIA_CHAIN_ID = 11155111;
 const SEPOLIA_RPC = "https://ethereum-sepolia-rpc.publicnode.com";
-// Build the certificate link from the origin that serves this unified app.
-// A public demo deployment therefore emits its own HTTPS URL; local runs stay local.
-const VERIFY_URL = new URL("verify.html", window.location.href).href.split("?")[0];
+// Keep certificate QR links on the published project URL so certificates
+// generated from any host use the working GitHub Pages repository path.
+const VERIFY_URL = "https://sarajohns25.github.io/ProofLock-tatva/verify.html";
 const DISCLAIMER = [
     "This certificate confirms that the recorded evidence files match the fingerprints registered",
     "in the PROOFLOCK blockchain record. It does not establish the original authenticity, ownership,",

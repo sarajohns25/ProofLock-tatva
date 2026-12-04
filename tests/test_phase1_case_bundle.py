@@ -319,6 +319,7 @@ class CertificateAndContractSourceTests(unittest.TestCase):
 
     def test_certificate_requires_qr_output(self):
         self.assertIn("const qrUrl = `${VERIFY_URL}?bundle=", APP_SOURCE)
+        self.assertIn('const VERIFY_URL = "https://sarajohns25.github.io/ProofLock-tatva/verify.html"', APP_SOURCE)
         self.assertIn('if (!canvas) throw new Error("Unable to create the QR verification image.")', APP_SOURCE)
 
     def test_requested_disclaimer_is_included(self):
